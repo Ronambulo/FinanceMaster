@@ -111,9 +111,17 @@ class TR2FARequest(BaseModel):
 # ── Endpoints ─────────────────────────────────────────────────────────────────
 
 @router.get("/status")
-def tr_status(current_user: models.User = Depends(auth.get_current_user)):
+def tr_status(
+    current_user: models.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db),
+):
     client = get_client(current_user.id)
+    conn = db.query(models.BankConnection).filter(
+        models.BankConnection.user_id == current_user.id,
+        models.BankConnection.bank_name == "trade_republic",
+    ).first()
     return {
+        "has_credentials": bool(conn and conn.encrypted_phone and conn.encrypted_pin),
         "connected": client is not None and client.is_connected(),
         "needs_2fa": client is not None and client.is_awaiting_2fa(),
         "login_method": client.login_method() if client else None,

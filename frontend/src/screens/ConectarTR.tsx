@@ -9,7 +9,7 @@ import { Icon } from '@/ui/Icon'
 import { toast } from '@/ui/Toast'
 import { Btn, C, Field, RoundBtn, Spinner } from '@/ui/kit'
 
-type Step = 'login' | 'app' | 'code'
+type Step = 'check' | 'login' | 'app' | 'code'
 const errText = (e: unknown) => (e instanceof Error && e.message ? e.message : 'No se pudo conectar')
 
 /** Normaliza el teléfono a formato internacional (por defecto España). */
@@ -85,7 +85,7 @@ export default function ConectarTR() {
   const nav = useNavigate()
   const pc = useIsPC()
   const qc = useQueryClient()
-  const [step, setStep] = useState<Step>('login')
+  const [step, setStep] = useState<Step>('check')
   const [phone, setPhone] = useState('')
   const [pin, setPin] = useState('')
   const [code, setCode] = useState('')
@@ -118,6 +118,31 @@ export default function ConectarTR() {
     try { await trApi.verify(code); done() } catch (e) { toast(errText(e), { error: true }); setCode('') } finally { setBusy(false) }
   }
 
+  // Con el teléfono y el PIN ya guardados no se vuelven a pedir: se reconecta con
+  // ellos (o se retoma la confirmación pendiente) y solo falta aceptarlo en el móvil.
+  useEffect(() => {
+    let alive = true
+    const go = (method?: string | null) => { if (alive) { setWait(30); setStep(method === 'authenticator' ? 'code' : 'app') } }
+    ;(async () => {
+      try {
+        const s = await trApi.status()
+        if (!alive) return
+        if (s.connected) { done(); return }
+        if (s.needs_2fa) { go(s.login_method); return }
+        if (s.has_credentials) {
+          const r = await trApi.autoConnect()
+          if (!alive) return
+          if (r.status === 'connected') { done(); return }
+          if (r.status === 'needs_2fa') { go(r.method); return }
+          if (r.status === 'error' && r.message) toast(r.message, { error: true })
+        }
+      } catch { /* se piden los datos */ }
+      if (alive) setStep('login')
+    })()
+    return () => { alive = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // Esperando la confirmación en la app: consulta el estado cada 2 s.
   useEffect(() => {
     if (step !== 'app') return
@@ -143,7 +168,14 @@ export default function ConectarTR() {
 
   let body: ReactNode
   let action: ReactNode
-  if (step === 'login') {
+  if (step === 'check') {
+    body = (
+      <div role="status" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, margin: '60px 0 0', fontWeight: 700, color: C.muted }}>
+        <Spinner size={18} />Conectando
+      </div>
+    )
+    action = null
+  } else if (step === 'login') {
     body = (
       <>
         <div style={{ display: 'flex', justifyContent: 'center', margin: '30px 0 18px' }}><BankLogo id="trade_republic" size={72} radius={23} /></div>
@@ -178,12 +210,12 @@ export default function ConectarTR() {
         <div style={{ display: 'flex', justifyContent: 'center', margin: '30px 0 18px' }}>
           <span style={{ width: 72, height: 72, borderRadius: '50%', background: 'var(--avatar)', color: C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="sms" size={32} /></span>
         </div>
-        <Title title="Código por SMS" text={`Enviado al ${maskPhone(normPhone(phone))}`} margin="6px 0 26px" />
+        <Title title="Código por SMS" text={phone ? `Enviado al ${maskPhone(normPhone(phone))}` : 'Enviado a tu móvil'} margin="6px 0 26px" />
         <CodeBoxes value={code} onChange={setCode} onDone={verify} />
         <p style={{ margin: '22px 0 0', textAlign: 'center', fontSize: 14, fontWeight: 600, color: C.muted }}>
           {wait > 0
             ? <span style={{ color: C.accentText, fontWeight: 800 }}>Reenviar en 0:{String(wait).padStart(2, '0')}</span>
-            : <button type="button" style={link} disabled={busy} onClick={login}>Reenviar código</button>}
+            : <button type="button" style={link} disabled={busy} onClick={() => (canLogin ? login() : setStep('login'))}>Reenviar código</button>}
         </p>
       </>
     )
