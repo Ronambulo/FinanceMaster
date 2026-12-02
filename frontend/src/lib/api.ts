@@ -427,6 +427,8 @@ export interface ApiTokenCreated { id: number; name: string; token: string; crea
 // 'app' = confirmar en la app de Trade Republic; 'authenticator' = código de la app de autenticación
 export type TRLoginMethod = 'app' | 'authenticator'
 export interface TRStatus {
+  /** Teléfono y PIN guardados: se puede reconectar sin volver a escribirlos. */
+  has_credentials?: boolean
   connected: boolean
   needs_2fa: boolean
   login_method: TRLoginMethod | null
