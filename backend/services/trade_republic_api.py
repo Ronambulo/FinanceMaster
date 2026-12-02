@@ -41,6 +41,27 @@ def _sessions_dir() -> pathlib.Path:
     return d
 
 
+def _device_id() -> str:
+    """ID de dispositivo fijo para esta instalación.
+
+    pytr lo deriva del nombre del equipo y la MAC, que en Docker cambian cada vez
+    que se recrea el contenedor: TR veía un dispositivo nuevo tras cada
+    actualización y pedía confirmar el acceso. Se genera una vez y se guarda."""
+    path = _sessions_dir() / "device_id"
+    try:
+        value = path.read_text(encoding="utf-8").strip()
+        if len(value) == 128:
+            return value
+    except OSError:
+        pass
+    value = hashlib.sha512(os.urandom(64)).hexdigest()  # mismo formato que el de la web
+    path.write_text(value, encoding="utf-8")
+    return value
+
+
+DEVICE_COOKIE = "tr_device"
+
+
 def _cookies_file(phone: str) -> pathlib.Path:
     name = hashlib.sha256(phone.encode()).hexdigest()[:16]
     path = _sessions_dir() / f"cookies.{name}.txt"
@@ -236,7 +257,7 @@ class TradeRepublicAPI:
         from pytr.api import TradeRepublicApi
         # Trade Republic retiró el login web v1 (responde MISSING_REQUIRED_HEADER).
         # El v2 no necesita token WAF ni Playwright.
-        return TradeRepublicApi(
+        client = TradeRepublicApi(
             phone_no=self.phone,
             pin=self.pin,
             locale="es",
@@ -244,6 +265,26 @@ class TradeRepublicAPI:
             cookies_file=str(_cookies_file(self.phone)),
             use_v2_login=True,
         )
+        device_id = _device_id()
+        client._stable_device_id = lambda: device_id
+        return client
+
+    def _keep_device_cookie(self, client):
+        """resume_websession() borra todas las cookies si la sesión caducó, también
+        la que hace que TR reconozca el dispositivo (dura un año). Se repone desde el
+        fichero antes de iniciar un login nuevo."""
+        try:
+            from http.cookiejar import MozillaCookieJar
+            path = client._cookies_file
+            if not path.exists():
+                return
+            jar = MozillaCookieJar(str(path))
+            jar.load(ignore_discard=True)
+            for cookie in jar:
+                if cookie.name == DEVICE_COOKIE:
+                    client._websession.cookies.set_cookie(cookie)
+        except Exception as e:
+            log.debug("TR: no se pudo conservar la cookie del dispositivo: %s", e)
 
     def _save_session(self):
         """pytr solo guarda las cookies al iniciar sesión; TR las renueva por el
@@ -306,6 +347,7 @@ class TradeRepublicAPI:
                 log.info("TR: resumed saved session")
                 return {"status": "connected"}
 
+            self._keep_device_cookie(self._client)
             log.info("TR: initiating web login (v2)…")
             countdown = self._client.initiate_weblogin()
             self._awaiting_2fa = True
