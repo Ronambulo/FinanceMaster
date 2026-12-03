@@ -15,7 +15,7 @@ import { Avatar, Btn, C, Divider, Empty, Field, Pill, RoundBtn, Rows, SearchBox,
 
 const cardSt: CSSProperties = { background: C.card, boxShadow: 'var(--sh-card)' }
 const userName = (u: AdminUser) => u.display_name || u.username
-const PENDING: CSSProperties = { background: 'var(--c-3a2e14)', color: 'var(--c-ffc979)', borderRadius: 99, padding: '3px 10px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }
+const PENDING: CSSProperties = { background: 'var(--c-3a2e14)', color: 'var(--c-ffc979)', borderRadius: 99, padding: '4px 12px', fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap' }
 
 function useUsers() { return useQuery({ queryKey: ['admin-users'], queryFn: adminApi.listUsers }) }
 function useStats() { return useQuery({ queryKey: ['admin-stats'], queryFn: adminApi.getStats }) }
@@ -74,11 +74,11 @@ function NewUserSheet({ open, onClose }: { open: boolean; onClose: () => void })
         <>
           <Field label={made.display_name ? `Enlace para ${made.display_name}` : 'Enlace de invitación'} icon="link" readOnly
             value={inviteUrl(made.token)} onFocus={e => e.currentTarget.select()} />
-          <div style={{ display: 'grid', gridTemplateColumns: sharable ? '1fr 1fr' : '1fr', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: sharable ? '1fr 1fr' : '1fr', gap: 12 }}>
             <Btn icon="copy" kind={sharable ? 'secondary' : 'primary'} onClick={() => copyInvite(made)}>Copiar</Btn>
             {sharable && <Btn icon="send-up" onClick={() => share(made)}>Compartir</Btn>}
           </div>
-          <p style={{ margin: '10px 4px 0', fontSize: 13, fontWeight: 600, color: C.muted }}>Sirve una sola vez. {expiresLabel(made.expires_at)}.</p>
+          <p style={{ margin: '12px 4px 0', fontSize: 13, fontWeight: 500, color: C.muted }}>Sirve una sola vez. {expiresLabel(made.expires_at)}.</p>
           <Btn kind="ghost" height={44} onClick={() => { setMade(null); setName('') }} style={{ marginTop: 8 }}>Crear otro enlace</Btn>
         </>
       ) : (
@@ -90,15 +90,15 @@ function NewUserSheet({ open, onClose }: { open: boolean; onClose: () => void })
       )}
       {others.length > 0 && (
         <>
-          <p style={{ margin: '20px 4px 8px', fontSize: 13, fontWeight: 700, color: C.muted }}>Sin usar</p>
+          <p style={{ margin: '20px 4px 8px', fontSize: 13, fontWeight: 500, color: C.muted }}>Sin usar</p>
           <div style={{ background: C.field, borderRadius: 16, padding: '2px 6px 2px 14px' }}>
             {others.map((i, n) => (
               <div key={i.id}>
                 {n > 0 && <Divider margin="0" />}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 52 }}>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{i.display_name || 'Sin nombre'}</span>
-                    <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: C.muted }}>{expiresLabel(i.expires_at)}</span>
+                    <span style={{ display: 'block', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{i.display_name || 'Sin nombre'}</span>
+                    <span style={{ display: 'block', fontSize: 12, fontWeight: 400, color: C.muted }}>{expiresLabel(i.expires_at)}</span>
                   </span>
                   <RoundBtn icon="copy" label="Copiar enlace" onClick={() => copyInvite(i)} />
                   <RoundBtn icon="delete" label="Anular invitación" onClick={() => remove.mutate(i.id)} />
@@ -159,23 +159,23 @@ function PCAdmin({ onInvite }: { onInvite: () => void }) {
         actions={<Btn icon="add-person" height={42} style={{ width: 'auto' }} onClick={onInvite}>Invitar</Btn>} />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
         {statList(stats.data).map(([k, v]) => (
-          <section key={k} style={{ ...cardSt, borderRadius: 22, padding: '18px 20px' }}>
-            <span style={{ display: 'block', fontSize: 13, color: C.muted, fontWeight: 600 }}>{k}</span>
-            <span style={{ display: 'block', fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', marginTop: 2 }}>{v}</span>
+          <section key={k} style={{ ...cardSt, borderRadius: 22, padding: '20px 20px' }}>
+            <span style={{ display: 'block', fontSize: 13, color: C.muted, fontWeight: 500 }}>{k}</span>
+            <span style={{ display: 'block', fontSize: 26, fontWeight: 600, letterSpacing: '-0.02em', marginTop: 2 }}>{v}</span>
           </section>
         ))}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: 16, marginTop: 16, alignItems: 'start' }}>
         <section style={{ ...cardSt, borderRadius: 22, padding: '20px 24px' }}>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Usuarios</h2>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>Usuarios</h2>
           {users.isLoading && <Skeleton h={160} r={16} style={{ marginTop: 12 }} />}
           {users.data?.map(u => (
             <a key={u.id} role="button" tabIndex={0} onClick={() => go(u.id)} onKeyDown={e => e.key === 'Enter' && go(u.id)}
-              style={{ display: 'grid', gridTemplateColumns: '36px 1fr 140px 120px 32px', gap: 14, alignItems: 'center', padding: '10px 0', borderTop: `1px solid ${C.line}`, color: C.text, cursor: 'pointer' }}>
+              style={{ display: 'grid', gridTemplateColumns: '36px 1fr 140px 120px 32px', gap: 16, alignItems: 'center', padding: '12px 0', borderTop: `1px solid ${C.line}`, color: C.text, cursor: 'pointer' }}>
               <Avatar name={userName(u)} size={36} />
-              <span style={{ fontWeight: 800, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{userName(u)}</span>
+              <span style={{ fontWeight: 600, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{userName(u)}</span>
               <span><RolePill u={u} /></span>
-              <span style={{ fontSize: 13, color: C.muted, fontWeight: 600 }}>{lastAccessShort(u.last_login_at, now)}</span>
+              <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>{lastAccessShort(u.last_login_at, now)}</span>
               <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={18} /></span>
             </a>
           ))}
@@ -199,11 +199,11 @@ export default function Admin() {
   return (
     <>
       <SubHeader title="Administración" back="/ajustes" />
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, margin: '16px 16px 0' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, margin: '16px 16px 0' }}>
         {statList(stats.data).map(([k, v]) => (
-          <section key={k} style={{ ...cardSt, borderRadius: 24, padding: '14px 16px' }}>
-            <span style={{ display: 'block', fontSize: 24, fontWeight: 800, letterSpacing: '-0.02em' }}>{v}</span>
-            <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 700 }}>{k}</span>
+          <section key={k} style={{ ...cardSt, borderRadius: 24, padding: '16px 16px' }}>
+            <span style={{ display: 'block', fontSize: 24, fontWeight: 600, letterSpacing: '-0.02em' }}>{v}</span>
+            <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 500 }}>{k}</span>
           </section>
         ))}
       </div>
@@ -242,8 +242,8 @@ export function Usuarios() {
               <Link to={`/admin/usuarios/${u.id}`} style={{ display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) auto 18px', gap: 12, alignItems: 'center', padding: '9px 0', color: C.text }}>
                 <Avatar name={userName(u)} size={40} />
                 <span style={{ minWidth: 0 }}>
-                  <span style={{ display: 'block', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{userName(u)}</span>
-                  <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 600 }}>{lastAccessLabel(u.last_login_at, now)}</span>
+                  <span style={{ display: 'block', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{userName(u)}</span>
+                  <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 400 }}>{lastAccessLabel(u.last_login_at, now)}</span>
                 </span>
                 <span><RolePill u={u} short /></span>
                 <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={18} /></span>
@@ -261,8 +261,8 @@ export function Usuarios() {
 function Stat({ v, k }: { v: ReactNode; k: string }) {
   return (
     <div style={{ textAlign: 'center' }}>
-      <span style={{ display: 'block', fontSize: 20, fontWeight: 800 }}>{v}</span>
-      <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 700 }}>{k}</span>
+      <span style={{ display: 'block', fontSize: 20, fontWeight: 600 }}>{v}</span>
+      <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 500 }}>{k}</span>
     </div>
   )
 }
@@ -305,10 +305,10 @@ export function Usuario() {
     <>
       <div style={{ textAlign: 'center', padding: '20px 16px 0' }}>
         <span style={{ display: 'inline-flex', fontSize: 30 }}><Avatar name={userName(u)} size={76} /></span>
-        <p style={{ margin: '10px 0 0', fontSize: 18, fontWeight: 800 }}>{userName(u)}</p>
-        <p style={{ margin: '2px 0 0', fontSize: 13, color: C.muted, fontWeight: 600 }}>{u.username} · {joinedLabel(u.created_at)}</p>
+        <p style={{ margin: '12px 0 0', fontSize: 18, fontWeight: 600 }}>{userName(u)}</p>
+        <p style={{ margin: '2px 0 0', fontSize: 13, color: C.muted, fontWeight: 500 }}>{u.username} · {joinedLabel(u.created_at)}</p>
       </div>
-      <section style={{ ...cardSt, margin: '16px 16px 0', borderRadius: 24, padding: '14px 8px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)' }}>
+      <section style={{ ...cardSt, margin: '16px 16px 0', borderRadius: 24, padding: '16px 8px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)' }}>
         <Stat v={formatCount(u.tx_count ?? 0)} k="movs." />
         <Stat v={u.account_count ?? 0} k="cuentas" />
         <Stat v={lastAccessShort(u.last_login_at)} k="último acceso" />
@@ -323,7 +323,7 @@ export function Usuario() {
         {u.ai_enabled && (
           <>
             <SetRow icon="sparkle" title="Modelo de IA" onClick={() => setModelSheet(true)}
-              trail={<span style={{ fontSize: 14, color: C.muted, fontWeight: 700 }}>{models.data?.models.find(m => m.id === u.ai_model)?.name ?? (u.ai_model || 'Por defecto')}</span>} />
+              trail={<span style={{ fontSize: 14, color: C.muted, fontWeight: 500 }}>{models.data?.models.find(m => m.id === u.ai_model)?.name ?? (u.ai_model || 'Por defecto')}</span>} />
             <Divider />
           </>
         )}
@@ -331,8 +331,8 @@ export function Usuario() {
         {!self && <><Divider /><SetRow icon="person-delete" title="Eliminar usuario" tone="danger" onClick={remove} /></>}
       </Section>
       {u.ai_enabled && usage.data && (
-        <Section style={{ marginTop: 16, padding: '14px 18px' }}>
-          <p style={{ margin: 0, fontWeight: 800 }}>Uso de la IA</p>
+        <Section style={{ marginTop: 16, padding: '16px 20px' }}>
+          <p style={{ margin: 0, fontWeight: 600 }}>Uso de la IA</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', marginTop: 8 }}>
             <Stat v={formatCount(usage.data.total_requests)} k="peticiones" />
             <Stat v={formatCount(usage.data.total_tokens)} k="tokens" />
@@ -340,8 +340,8 @@ export function Usuario() {
           </div>
           {usage.data.months.filter(m => m.requests > 0).slice(-6).reverse().map(m => (
             <div key={m.month} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderTop: `1px solid ${C.line}`, fontSize: 14 }}>
-              <span style={{ fontWeight: 700 }}>{new Date(`${m.month}-01T00:00:00`).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</span>
-              <span style={{ color: C.muted, fontWeight: 700 }}>{`${formatCount(m.requests)} · ${formatCount(m.total_tokens)} tokens`}</span>
+              <span style={{ fontWeight: 600 }}>{new Date(`${m.month}-01T00:00:00`).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</span>
+              <span style={{ color: C.muted, fontWeight: 500 }}>{`${formatCount(m.requests)} · ${formatCount(m.total_tokens)} tokens`}</span>
             </div>
           ))}
         </Section>

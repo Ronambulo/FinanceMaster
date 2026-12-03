@@ -50,8 +50,8 @@ function useNav() {
 
 // ── Móvil ──────────────────────────────────────────────────────────────────
 const tabStyle = (active: boolean, min = 56): CSSProperties => ({
-  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, minWidth: min, padding: '6px 0',
-  color: active ? C.accentText : C.muted, fontSize: 11, fontWeight: active ? 800 : 700,
+  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, minWidth: min, padding: '6px 0',
+  color: active ? C.accentText : C.muted, fontSize: 11, fontWeight: active ? 600 : 500,
 })
 
 function Tabs({ items, onNavigate, min }: { items: NavItem[]; onNavigate?: () => void; min?: number }) {
@@ -198,7 +198,7 @@ function BottomNav({ onMore, canMore, pull, onPeek, hidden }: { onMore: () => vo
       onTouchEnd={() => { const s = g.current; if (s.peeking) { s.peeking = false; pull.release?.(s.v) } }}
       onTouchCancel={() => { const s = g.current; if (s.peeking) { s.peeking = false; pull.release?.(0) } }}
       style={{
-        touchAction: 'none', position: 'fixed', left: 16, right: 16, bottom: NAV_BOTTOM, height: 74, boxSizing: 'border-box', padding: '8px 10px 0',
+        touchAction: 'none', position: 'fixed', left: 16, right: 16, bottom: NAV_BOTTOM, height: 74, boxSizing: 'border-box', padding: '8px 12px 0',
         borderRadius: 24, background: C.pop, border: 'var(--pop-border)', boxShadow: 'var(--sh-nav)',
         display: 'flex', alignItems: 'center', justifyContent: 'space-around', zIndex: 40, maxWidth: 560, margin: '0 auto',
         animation: bob ? 'fm-bob 1.2s ease-in-out' : undefined, opacity: hidden ? 0 : 1,
@@ -240,7 +240,7 @@ function MorePanel({ open, peek, pull, onOpened, onCancel, onClose }: {
     <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 'calc(0px - var(--vb-gap, 0px))', zIndex: 70, pointerEvents: open ? undefined : 'none' }}>
       <div ref={overlay} aria-hidden="true" onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'var(--overlay)', animation: dragged ? undefined : 'fm-fade .15s', opacity: dragged && !open ? 0 : undefined }} />
       <nav ref={panel} aria-label="Principal" style={{
-        position: 'absolute', left: 16, right: 16, bottom: NAV_BOTTOM, boxSizing: 'border-box', padding: '0 12px 14px', borderRadius: 24,
+        position: 'absolute', left: 16, right: 16, bottom: NAV_BOTTOM, boxSizing: 'border-box', padding: '0 12px 16px', borderRadius: 24,
         background: C.pop, boxShadow: 'var(--sh-sheet)', border: 'var(--pop-border)', animation: dragged ? undefined : 'fm-up .2s ease-out',
         maxWidth: 560, margin: '0 auto', color: C.text, transform: dragged && !open ? 'translateY(110%)' : undefined,
       }}>
@@ -250,7 +250,7 @@ function MorePanel({ open, peek, pull, onOpened, onCancel, onClose }: {
           </button>
           <Tabs items={primary} onNavigate={onClose} />
         </div>
-        <div style={{ height: 1, background: C.line, margin: '0 4px 14px' }} />
+        <div style={{ height: 1, background: C.line, margin: '0 4px 16px' }} />
         <MoreGrid items={more} onNavigate={onClose} />
       </nav>
     </div>,
@@ -273,8 +273,8 @@ function MoreGrid({ items, onNavigate }: { items: NavItem[]; onNavigate: () => v
             const a = isActive(i, loc.pathname, loc.search)
             return (
               <Link key={i.id} to={i.to} onClick={onNavigate} aria-current={a ? 'page' : undefined} style={{
-                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '14px 4px 12px', borderRadius: 18,
-                background: a ? C.soft : C.field, color: a ? C.accentText : C.text, fontSize: 12.5, fontWeight: 700, minWidth: 0,
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '16px 4px 12px', borderRadius: 18,
+                background: a ? C.soft : C.field, color: a ? C.accentText : C.text, fontSize: 12.5, fontWeight: 500, minWidth: 0,
               }}>
                 <span style={{ width: 40, height: 40, borderRadius: 13, background: a ? C.accent : C.soft, color: a ? C.white : C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name={NAV_ICON[i.icon]} size={21} />
@@ -291,9 +291,9 @@ function MoreGrid({ items, onNavigate }: { items: NavItem[]; onNavigate: () => v
             const a = isActive(i, loc.pathname, loc.search)
             return (
               <Link key={i.id} to={i.to} onClick={onNavigate} aria-current={a ? 'page' : undefined} style={{
-                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 5, height: 60, padding: '0 4px', borderRadius: 14, minWidth: 0,
+                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, height: 60, padding: '0 4px', borderRadius: 14, minWidth: 0,
                 background: a ? C.soft : 'transparent', border: `1px solid ${a ? 'transparent' : C.line}`, boxSizing: 'border-box',
-                color: a ? C.accentText : C.muted, fontSize: 12, fontWeight: 700,
+                color: a ? C.accentText : C.muted, fontSize: 12, fontWeight: 500,
               }}>
                 <Icon name={NAV_ICON[i.icon]} size={19} />
                 <span style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{i.label}</span>
@@ -309,7 +309,7 @@ function MoreGrid({ items, onNavigate }: { items: NavItem[]; onNavigate: () => v
 // ── PC ─────────────────────────────────────────────────────────────────────
 const sideLink = (active: boolean): CSSProperties => ({
   display: 'flex', alignItems: 'center', gap: 12, height: 42, padding: '0 12px', borderRadius: 12, flex: 'none',
-  background: active ? C.soft : 'transparent', color: active ? C.accentText : C.muted, fontWeight: active ? 800 : 700, fontSize: 14,
+  background: active ? C.soft : 'transparent', color: active ? C.accentText : C.muted, fontWeight: active ? 600 : 500, fontSize: 14,
 })
 
 function SideLink({ item }: { item: NavItem }) {
@@ -326,19 +326,19 @@ function Sidebar() {
   const top = primary.filter(i => i.id !== 'settings')
   const extra = more.filter(i => !['settings', 'categories', 'import'].includes(i.id))
   return (
-    <aside style={{ width: 232, flex: 'none', boxSizing: 'border-box', padding: '22px 14px', background: C.pop, borderRight: `1px solid ${C.line}`, display: 'flex', flexDirection: 'column', gap: 2, position: 'sticky', top: 0, height: '100dvh', overflowY: 'auto' }} className="no-scrollbar">
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 10px 22px' }}>
+    <aside style={{ width: 232, flex: 'none', boxSizing: 'border-box', padding: '24px 16px', background: C.pop, borderRight: `1px solid ${C.line}`, display: 'flex', flexDirection: 'column', gap: 2, position: 'sticky', top: 0, height: '100dvh', overflowY: 'auto' }} className="no-scrollbar">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px 24px' }}>
         <span aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 10, background: C.accent, color: C.white, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="wallet" size={18} /></span>
-        <span style={{ fontSize: 16, fontWeight: 800, letterSpacing: '-0.01em' }}>FinanceMaster</span>
+        <span style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.01em' }}>FinanceMaster</span>
       </div>
       {top.map(i => <SideLink key={i.id} item={i} />)}
-      {extra.length > 0 && <p style={{ margin: '18px 12px 6px', fontSize: 12, fontWeight: 700, color: C.muted }}>Más</p>}
+      {extra.length > 0 && <p style={{ margin: '20px 12px 6px', fontSize: 12, fontWeight: 500, color: C.muted }}>Más</p>}
       {extra.map(i => <SideLink key={i.id} item={i} />)}
       <div style={{ flex: 1 }} />
       {settings && <SideLink item={settings} />}
-      <Link to="/ajustes/perfil" aria-current={loc.pathname === '/ajustes/perfil' ? 'page' : undefined} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 10px 0', marginTop: 8, borderTop: `1px solid ${C.line}` }}>
+      <Link to="/ajustes/perfil" aria-current={loc.pathname === '/ajustes/perfil' ? 'page' : undefined} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 12px 0', marginTop: 8, borderTop: `1px solid ${C.line}` }}>
         <Avatar name={user?.username} size={34} />
-        <span style={{ fontWeight: 700, fontSize: 14 }}>{user?.username}</span>
+        <span style={{ fontWeight: 500, fontSize: 14 }}>{user?.username}</span>
       </Link>
     </aside>
   )
@@ -351,17 +351,17 @@ export function PCHeader({ title, sub, actions, search = true, add = true }: { t
   const hidden = usePrivacyStore(s => s.hidden)
   const toggle = usePrivacyStore(s => s.toggle)
   return (
-    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, margin: '0 0 22px' }}>
+    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, margin: '0 0 24px' }}>
       <div style={{ minWidth: 0 }}>
-        {sub != null && <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 600 }}>{sub}</p>}
-        <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800, letterSpacing: '-0.02em' }}>{title}</h1>
+        {sub != null && <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500 }}>{sub}</p>}
+        <h1 style={{ margin: 0, fontSize: 28, fontWeight: 600, letterSpacing: '-0.02em' }}>{title}</h1>
       </div>
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         {search && (
-          <button type="button" onClick={openPalette} aria-label="Buscar" style={{ width: 300, height: 42, boxSizing: 'border-box', borderRadius: 14, background: C.card, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px 0 14px', color: C.muted, boxShadow: 'var(--sh-card)', border: 0, cursor: 'text', font: `600 14px ${FONT}` }}>
+          <button type="button" onClick={openPalette} aria-label="Buscar" style={{ width: 300, height: 42, boxSizing: 'border-box', borderRadius: 14, background: C.card, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px 0 14px', color: C.muted, boxShadow: 'var(--sh-card)', border: 0, cursor: 'text', font: `500 14px ${FONT}` }}>
             <Icon name="search" size={17} />
             <span style={{ flex: 1, textAlign: 'left' }}>Buscar o saltar a…</span>
-            <span style={{ fontSize: 12, fontWeight: 800, background: C.field, borderRadius: 8, padding: '3px 7px', color: C.text }}>Ctrl K</span>
+            <span style={{ fontSize: 12, fontWeight: 600, background: C.field, borderRadius: 8, padding: '4px 8px', color: C.text }}>Ctrl K</span>
           </button>
         )}
         {actions}
@@ -405,7 +405,7 @@ function Palette({ open, onClose }: { open: boolean; onClose: () => void }) {
   return createPortal(
     <div style={{ position: 'fixed', inset: 0, zIndex: 80 }}>
       <div aria-hidden="true" onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'var(--overlay)' }} />
-      <div role="dialog" aria-label="Paleta de comandos" style={{ position: 'absolute', left: '50%', top: 120, width: 560, marginLeft: -280, boxSizing: 'border-box', background: C.card, border: `1px solid ${C.line}`, borderRadius: 22, boxShadow: 'var(--sh-sheet)', padding: 10, color: C.text }}>
+      <div role="dialog" aria-label="Paleta de comandos" style={{ position: 'absolute', left: '50%', top: 120, width: 560, marginLeft: -280, boxSizing: 'border-box', background: C.card, border: `1px solid ${C.line}`, borderRadius: 22, boxShadow: 'var(--sh-sheet)', padding: 12, color: C.text }}>
         <label style={{ display: 'flex', alignItems: 'center', gap: 12, height: 50, padding: '0 12px', color: C.muted, borderBottom: `1px solid ${C.line}` }}>
           <Icon name="search" size={20} />
           <input type="search" autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Busca una pantalla o una acción" aria-label="Buscar comando"
@@ -415,25 +415,25 @@ function Palette({ open, onClose }: { open: boolean; onClose: () => void }) {
               if (e.key === 'ArrowUp') { e.preventDefault(); setSel(s => Math.max(0, s - 1)) }
               if (e.key === 'Enter') go(list[sel])
             }}
-            style={{ flex: 1, border: 0, background: 'transparent', color: C.text, font: `700 16px ${FONT}`, outline: 'none' }} />
-          <span style={{ fontSize: 12, fontWeight: 800, background: C.field, borderRadius: 8, padding: '3px 7px', color: C.text }}>Esc</span>
+            style={{ flex: 1, border: 0, background: 'transparent', color: C.text, font: `600 16px ${FONT}`, outline: 'none' }} />
+          <span style={{ fontSize: 12, fontWeight: 600, background: C.field, borderRadius: 8, padding: '4px 8px', color: C.text }}>Esc</span>
         </label>
         {groups.map(({ g, items }) => (
           <div key={g}>
-            <p style={{ margin: '10px 10px 4px', fontSize: 12, fontWeight: 700, color: C.muted }}>{g}</p>
+            <p style={{ margin: '12px 12px 4px', fontSize: 12, fontWeight: 500, color: C.muted }}>{g}</p>
             {items.map(c => {
               const idx = list.indexOf(c)
               return (
-                <a key={c.id} role="button" tabIndex={-1} onMouseEnter={() => setSel(idx)} onClick={() => go(c)} style={{ display: 'flex', alignItems: 'center', gap: 12, height: 42, padding: '0 12px', borderRadius: 12, background: idx === sel ? C.soft : 'transparent', fontWeight: 700, cursor: 'pointer' }}>
+                <a key={c.id} role="button" tabIndex={-1} onMouseEnter={() => setSel(idx)} onClick={() => go(c)} style={{ display: 'flex', alignItems: 'center', gap: 12, height: 42, padding: '0 12px', borderRadius: 12, background: idx === sel ? C.soft : 'transparent', fontWeight: 600, cursor: 'pointer' }}>
                   <span style={{ color: C.accentText, display: 'flex' }}><Icon name={c.icon} size={18} /></span>
                   {c.label}
-                  {c.keys && <span style={{ marginLeft: 'auto', fontSize: 12, fontWeight: 800, color: C.muted }}>{c.keys}</span>}
+                  {c.keys && <span style={{ marginLeft: 'auto', fontSize: 12, fontWeight: 500, color: C.muted }}>{c.keys}</span>}
                 </a>
               )
             })}
           </div>
         ))}
-        {list.length === 0 && <p style={{ margin: '14px 12px', color: C.muted, fontWeight: 600 }}>Sin resultados</p>}
+        {list.length === 0 && <p style={{ margin: '16px 12px', color: C.muted, fontWeight: 500 }}>Sin resultados</p>}
       </div>
     </div>,
     document.body,

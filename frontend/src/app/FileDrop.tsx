@@ -41,9 +41,9 @@ export function GlobalFileDrop() {
 
   if (!over) return null
   return (
-    <div style={{ position: 'fixed', inset: 12, zIndex: 1000, pointerEvents: 'none', border: '2px dashed var(--c-5b52f0)', borderRadius: 28, background: 'color-mix(in srgb, var(--c-0f1015) 82%, transparent)', backdropFilter: 'blur(2px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, color: C.text }}>
+    <div style={{ position: 'fixed', inset: 12, zIndex: 1000, pointerEvents: 'none', border: '2px dashed var(--c-5b52f0)', borderRadius: 28, background: 'color-mix(in srgb, var(--c-0f1015) 82%, transparent)', backdropFilter: 'blur(2px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, color: C.text }}>
       <span style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--avatar)', color: C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="file" size={30} /></span>
-      <span style={{ fontWeight: 800, fontSize: 18 }}>Suelta para importar movimientos</span>
+      <span style={{ fontWeight: 600, fontSize: 18 }}>Suelta para importar movimientos</span>
     </div>
   )
 }

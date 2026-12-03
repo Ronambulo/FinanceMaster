@@ -19,7 +19,7 @@ function useInvalidateShares() {
 }
 
 const initial = (name: string) => (
-  <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: '50%', background: C.field, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>
+  <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: '50%', background: C.field, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600 }}>
     {name.trim().charAt(0).toUpperCase()}
   </span>
 )
@@ -37,14 +37,14 @@ export default function Compartidos() {
   return (
     <div style={pc ? { maxWidth: 680 } : { paddingBottom: 40 }}>
       <SubHeader title="Gastos compartidos" back="/plan" />
-      {q.isError ? <ErrorState text="No se pudieron cargar" retry={() => q.refetch()} /> : !d ? <SkelRows n={3} style={{ marginTop: 18 }} /> : d.people.length === 0 ? (
+      {q.isError ? <ErrorState text="No se pudieron cargar" retry={() => q.refetch()} /> : !d ? <SkelRows n={3} style={{ marginTop: 20 }} /> : d.people.length === 0 ? (
         <Empty icon="group" title="Nada compartido"
           text="Abre un gasto y toca Compartir para apuntar lo que le toca pagar a otra persona." />
       ) : (
         <>
-          <Section pad="20px" style={{ marginTop: 18 }}>
-            <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 700 }}>Te deben</p>
-            <p style={{ margin: '4px 0 0', fontSize: 38, fontWeight: 800, letterSpacing: '-0.03em', color: d.total_owed > 0 ? C.green : C.text }}>
+          <Section pad="20px" style={{ marginTop: 20 }}>
+            <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500 }}>Te deben</p>
+            <p style={{ margin: '4px 0 0', fontSize: 38, fontWeight: 600, letterSpacing: '-0.03em', color: d.total_owed > 0 ? C.green : C.text }}>
               {money(d.total_owed, { euro: true })}
             </p>
           </Section>
@@ -95,7 +95,7 @@ function PersonSheet({ person, items, onClose, onChange }: { person: string; ite
       <Rows>{items.map(i => (
         <Row key={i.id} title={i.tx_name ?? 'Gasto'} sub={i.tx_date ? shortDate(i.tx_date) : undefined} onClick={() => toggle(i)}
           trail={
-            <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <span style={i.settled ? { color: C.muted, textDecoration: 'line-through' } : { color: C.green }}>{money(i.amount, { euro: true })}</span>
               <span aria-label={i.settled ? 'Pagado' : 'Pendiente'} style={{
                 width: 24, height: 24, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -104,7 +104,7 @@ function PersonSheet({ person, items, onClose, onChange }: { person: string; ite
             </span>
           } />
       ))}</Rows>
-      {owed > 0 && <Btn onClick={settleAll} style={{ marginTop: 14 }}>Me lo ha pagado todo</Btn>}
+      {owed > 0 && <Btn onClick={settleAll} style={{ marginTop: 16 }}>Me lo ha pagado todo</Btn>}
     </Sheet>
   )
 }
@@ -142,14 +142,14 @@ export function ShareSheet({ txId, total, onClose }: { txId: number; total: numb
             <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr) 40px', gap: 8, alignItems: 'end' }}>
               <Field label={i === 0 ? 'Persona' : undefined} placeholder="Nombre" value={r.person} onChange={e => set(i, 'person', e.target.value)} />
               <Field label={i === 0 ? 'Le toca' : undefined} inputMode="decimal" placeholder="0,00" value={r.amount} onChange={e => set(i, 'amount', e.target.value)}
-                trail={<span style={{ color: C.muted, fontWeight: 700 }}>{curSym()}</span>} />
+                trail={<span style={{ color: C.muted, fontWeight: 500 }}>{curSym()}</span>} />
               <button type="button" aria-label="Quitar" onClick={() => setRows(list.length === 1 ? [{ person: '', amount: '' }] : list.filter((_, j) => j !== i))}
                 style={{ height: 52, marginBottom: 12, border: 0, background: 'transparent', color: C.muted, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="close" size={18} />
               </button>
             </div>
           ))}
-          <div style={{ display: 'flex', gap: 16, margin: '0 4px 14px' }}>
+          <div style={{ display: 'flex', gap: 16, margin: '0 4px 16px' }}>
             <button type="button" onClick={() => setRows([...list, { person: '', amount: '' }])} style={linkBtn}>Añadir persona</button>
             <button type="button" onClick={split} style={linkBtn}>A partes iguales</button>
           </div>
@@ -160,4 +160,4 @@ export function ShareSheet({ txId, total, onClose }: { txId: number; total: numb
   )
 }
 
-const linkBtn = { height: 36, border: 0, background: 'transparent', color: C.accentText, font: `800 14px ${FONT}`, padding: 0, cursor: 'pointer' } as const
+const linkBtn = { height: 36, border: 0, background: 'transparent', color: C.accentText, font: `600 14px ${FONT}`, padding: 0, cursor: 'pointer' } as const

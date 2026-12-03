@@ -24,15 +24,15 @@ export default function Cierre() {
     <div style={{ paddingBottom: 40 }}>
       <SubHeader title="Cierre del mes" sub={label} back="/" />
       {q.isError ? <ErrorState text="No se pudo cargar el resumen" retry={() => q.refetch()} /> : !d ? (
-        <><SkelHero style={{ marginTop: 18 }} /><SkelRows n={3} style={{ marginTop: 16 }} /></>
+        <><SkelHero style={{ marginTop: 20 }} /><SkelRows n={3} style={{ marginTop: 16 }} /></>
       ) : (
         <>
-          <Section pad="20px" style={{ marginTop: 18 }}>
-            <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 700 }}>{d.saved >= 0 ? 'Ahorraste' : 'Gastaste de más'}</p>
-            <p style={{ margin: '4px 0 0', fontSize: 38, fontWeight: 800, letterSpacing: '-0.03em', color: d.saved >= 0 ? C.green : C.red }}>
+          <Section pad="20px" style={{ marginTop: 20 }}>
+            <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500 }}>{d.saved >= 0 ? 'Ahorraste' : 'Gastaste de más'}</p>
+            <p style={{ margin: '4px 0 0', fontSize: 38, fontWeight: 600, letterSpacing: '-0.03em', color: d.saved >= 0 ? C.green : C.red }}>
               {money(Math.abs(d.saved), { euro: true })}
             </p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 16 }}>
               <Figure k="Ingresos" v={money(d.income, { euro: true })} />
               <Figure k="Gastado" v={money(d.spent, { euro: true })} />
             </div>
@@ -56,7 +56,7 @@ export default function Cierre() {
             </>
           )}
 
-          <div style={{ margin: '22px 16px 0' }}>
+          <div style={{ margin: '24px 16px 0' }}>
             <Btn kind="secondary" icon="text-unordered" style={{ width: '100%' }}
               onClick={() => nav(`/transacciones?periodo=${range.start}_${range.end}`)}>
               Ver movimientos
@@ -70,9 +70,9 @@ export default function Cierre() {
 
 function Figure({ k, v }: { k: string; v: string }) {
   return (
-    <div style={{ background: C.field, borderRadius: 16, padding: '10px 12px' }}>
-      <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 700 }}>{k}</span>
-      <span style={{ display: 'block', fontWeight: 800, marginTop: 2 }}>{v}</span>
+    <div style={{ background: C.field, borderRadius: 16, padding: '12px 12px' }}>
+      <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 500 }}>{k}</span>
+      <span style={{ display: 'block', fontWeight: 600, marginTop: 2 }}>{v}</span>
     </div>
   )
 }

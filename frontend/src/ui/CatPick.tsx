@@ -15,13 +15,13 @@ export function CatPickSheet({ open, title = 'Categoría', categories, current, 
           const col = toneColors(t)
           const on = c.id === current
           return (
-            <button key={c.id} type="button" aria-pressed={on} onClick={() => { onPick(c); onClose() }} style={{ border: 0, background: 'transparent', color: C.text, padding: '6px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, font: `${on ? 800 : 700} 12px ${FONT}`, cursor: 'pointer', minWidth: 0 }}>
+            <button key={c.id} type="button" aria-pressed={on} onClick={() => { onPick(c); onClose() }} style={{ border: 0, background: 'transparent', color: C.text, padding: '6px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, font: `${on ? 600 : 500} 12px ${FONT}`, cursor: 'pointer', minWidth: 0 }}>
               <span aria-hidden="true" style={{ width: 48, height: 48, borderRadius: 24, background: col.bg, color: col.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', boxShadow: on ? '0 0 0 2px var(--c-1f2029), 0 0 0 4px var(--c-5b52f0)' : undefined }}><CatGlyph name={c.name} tone={t} size={23} /></span>
               <span style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
             </button>
           )
         })}
-        <Link to="/ajustes/categorias" onClick={onClose} style={{ color: C.accentText, padding: '6px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, font: `800 12px ${FONT}` }}>
+        <Link to="/ajustes/categorias" onClick={onClose} style={{ color: C.accentText, padding: '6px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, font: `600 12px ${FONT}` }}>
           <span style={{ width: 48, height: 48, borderRadius: '50%', boxShadow: 'inset 0 0 0 2px var(--track)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={20} /></span>
           Nueva
         </Link>

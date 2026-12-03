@@ -53,9 +53,9 @@ function PriceChart({ points, pos }: { points: { date: string; close: number }[]
   const shares = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 4 })
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 10 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: C.muted }}>Precio <span style={{ color: C.text, fontWeight: 800 }}>{money(vals[vals.length - 1], { euro: true })}</span></span>
-        {change != null && <span style={{ fontSize: 13, fontWeight: 800, color }}>{pctText(change)}</span>}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
+        <span style={{ fontSize: 13, fontWeight: 500, color: C.muted }}>Precio <span style={{ color: C.text, fontWeight: 600 }}>{money(vals[vals.length - 1], { euro: true })}</span></span>
+        {change != null && <span style={{ fontSize: 13, fontWeight: 600, color }}>{pctText(change)}</span>}
       </div>
       <div style={{ position: 'relative' }}>
         <svg role="img" aria-label="Precio" width="100%" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" style={{ display: 'block', overflow: 'visible' }}>
@@ -85,14 +85,14 @@ function PriceChart({ points, pos }: { points: { date: string; close: number }[]
           const label = [m.buy > 0 && `Compra de ${shares(m.buy)}`, m.sell > 0 && `Venta de ${shares(m.sell)}`].filter(Boolean).join(' y ')
           return (
             <span key={m.index} role="img" aria-label={`${label} · ${shortDate(dates[m.index])}`} title={`${label} · ${shortDate(dates[m.index])}`}
-              style={{ position: 'absolute', left: `${(x / w) * 100}%`, top: y, transform: 'translate(-50%, -50%)', display: 'flex', gap: 3 }}>
+              style={{ position: 'absolute', left: `${(x / w) * 100}%`, top: y, transform: 'translate(-50%, -50%)', display: 'flex', gap: 4 }}>
               {m.buy > 0 && <span style={dot(BUY)} />}
               {m.sell > 0 && <span style={{ ...dot(SELL), marginLeft: both ? 0 : undefined }} />}
             </span>
           )
         })}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 12, color: C.muted, fontWeight: 700 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 12, color: C.muted, fontWeight: 500 }}>
         <span>{shortDate(points[0].date)}</span>
         <span>{`Mín ${money(min)} · Máx ${money(max)}`}</span>
         <span>{shortDate(points[points.length - 1].date)}</span>
@@ -163,9 +163,9 @@ export function PositionSheet({ pos, onClose }: { pos: PortfolioPosition | null;
 
   const pnl = pos?.unrealized_pnl
   const stat = (label: string, v: string) => (
-    <div style={{ background: C.field, borderRadius: 16, padding: '10px 12px', minWidth: 0 }}>
-      <span style={{ display: 'block', fontSize: 12, fontWeight: 700, color: C.muted }}>{label}</span>
-      <span style={{ display: 'block', fontSize: 15, fontWeight: 800, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{v}</span>
+    <div style={{ background: C.field, borderRadius: 16, padding: '12px 12px', minWidth: 0 }}>
+      <span style={{ display: 'block', fontSize: 12, fontWeight: 500, color: C.muted }}>{label}</span>
+      <span style={{ display: 'block', fontSize: 15, fontWeight: 600, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{v}</span>
     </div>
   )
   const realized = pos?.realized_pnl ?? 0
@@ -179,9 +179,9 @@ export function PositionSheet({ pos, onClose }: { pos: PortfolioPosition | null;
       actions={pos?.is_manual && pos.manual_id != null && !pickType ? (
         edit
           ? <Btn height={50} style={{ width: '100%' }} onClick={save}>Guardar</Btn>
-          : <div style={{ display: 'flex', gap: 10, width: '100%' }}>
-              <Btn kind="secondary" icon="edit" height={46} style={{ flex: 1, paddingLeft: 14 }} onClick={startEdit}>Editar</Btn>
-              <Btn kind="danger" icon="delete" height={46} style={{ flex: 1, paddingLeft: 14 }} onClick={remove}>Eliminar</Btn>
+          : <div style={{ display: 'flex', gap: 12, width: '100%' }}>
+              <Btn kind="secondary" icon="edit" height={46} style={{ flex: 1, paddingLeft: 16 }} onClick={startEdit}>Editar</Btn>
+              <Btn kind="danger" icon="delete" height={46} style={{ flex: 1, paddingLeft: 16 }} onClick={remove}>Eliminar</Btn>
             </div>
       ) : undefined}>
       {pos && (pickType ? (
@@ -192,7 +192,7 @@ export function PositionSheet({ pos, onClose }: { pos: PortfolioPosition | null;
               <div key={v ?? 'auto'}>
                 {i > 0 && <Divider margin="0" />}
                 <button type="button" role="radio" aria-checked={on} onClick={() => chooseType(v)}
-                  style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 22px', gap: 10, alignItems: 'center', border: 0, background: 'transparent', color: C.text, padding: '14px 0', font: 'inherit', fontWeight: on ? 800 : 700, textAlign: 'left', cursor: 'pointer' }}>
+                  style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 22px', gap: 12, alignItems: 'center', border: 0, background: 'transparent', color: C.text, padding: '16px 0', font: 'inherit', fontWeight: on ? 600 : 500, textAlign: 'left', cursor: 'pointer' }}>
                   <span>{text}</span>
                   <span style={{ color: C.accentText, display: 'flex' }}>{on && <Icon name="check-mark" size={18} />}</span>
                 </button>
@@ -210,20 +210,20 @@ export function PositionSheet({ pos, onClose }: { pos: PortfolioPosition | null;
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <TickerTile p={pos} size={44} />
             <span style={{ minWidth: 0, flex: 1 }}>
-              <span style={{ display: 'block', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{pos.symbol}</span>
-              <span style={{ display: 'block', fontSize: 13, color: C.muted, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{accountName(brokerKey(pos))}</span>
+              <span style={{ display: 'block', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{pos.symbol}</span>
+              <span style={{ display: 'block', fontSize: 13, color: C.muted, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{accountName(brokerKey(pos))}</span>
             </span>
             <button type="button" onClick={() => setPickType(true)} aria-label={`Tipo: ${ASSET_LABEL[kind]}. Cambiar`}
-              style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, height: 32, padding: '0 8px 0 12px', borderRadius: 99, border: 0, background: C.field, color: C.text, font: 'inherit', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+              style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, height: 32, padding: '0 8px 0 12px', borderRadius: 99, border: 0, background: C.field, color: C.text, font: 'inherit', fontSize: 13, fontWeight: 500, cursor: 'pointer' }}>
               {ASSET_LABEL[kind]}
               <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={14} /></span>
             </button>
           </div>
 
-          <div style={{ marginTop: 18 }}>
-            <span style={{ display: 'block', fontSize: 13, color: C.muted, fontWeight: 600 }}>Valor</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 32, fontWeight: 800, letterSpacing: '-0.03em' }}>{money(pos.market_value ?? pos.total_invested, { euro: true })}</span>
+          <div style={{ marginTop: 20 }}>
+            <span style={{ display: 'block', fontSize: 13, color: C.muted, fontWeight: 500 }}>Valor</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 32, fontWeight: 600, letterSpacing: '-0.03em' }}>{money(pos.market_value ?? pos.total_invested, { euro: true })}</span>
               {pnl != null && (
                 <Pill tone={pnl >= 0 ? 'green' : 'red'}>
                   {money(pnl, { sign: true, euro: true })}{pos.unrealized_pnl_pct != null && ` · ${pctText(pos.unrealized_pnl_pct)}`}
@@ -232,12 +232,12 @@ export function PositionSheet({ pos, onClose }: { pos: PortfolioPosition | null;
             </div>
           </div>
 
-          <div style={{ marginTop: 16, background: C.field, borderRadius: 20, padding: '14px 14px 12px' }}>
+          <div style={{ marginTop: 16, background: C.field, borderRadius: 20, padding: '16px 16px 12px' }}>
             {hist.isLoading
               ? <Skeleton h={190} r={14} />
               : points.length > 1
                 ? <PriceChart points={points} pos={pos} />
-                : <p style={{ margin: '24px 0', textAlign: 'center', color: C.muted, fontWeight: 600 }}>No hay historial de precio para este valor.</p>}
+                : <p style={{ margin: '24px 0', textAlign: 'center', color: C.muted, fontWeight: 500 }}>No hay historial de precio para este valor.</p>}
             <Segmented label="Periodo" value={period} options={PERIODS} onChange={setPeriod} style={{ marginTop: 12 }} />
           </div>
 
@@ -293,12 +293,12 @@ export function ManualPositionSheet({ open, onClose }: { open: boolean; onClose:
       actions={pick ? <Btn height={50} style={{ width: '100%' }} disabled={!valid || busy} onClick={add}>Añadir</Btn> : undefined}>
       {pick ? (
         <div>
-          <button type="button" onClick={() => setPick(null)} style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 10, alignItems: 'center', border: 0, borderRadius: 16, background: C.field, color: C.text, padding: '12px 14px', marginBottom: 14, font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
+          <button type="button" onClick={() => setPick(null)} style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 12, alignItems: 'center', border: 0, borderRadius: 16, background: C.field, color: C.text, padding: '12px 16px', marginBottom: 16, font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
             <span style={{ minWidth: 0 }}>
-              <span style={{ display: 'block', fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pick.name}</span>
-              <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 700 }}>{`${pick.ticker} · ${pick.exchange}`}</span>
+              <span style={{ display: 'block', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pick.name}</span>
+              <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 500 }}>{`${pick.ticker} · ${pick.exchange}`}</span>
             </span>
-            <span style={{ color: C.accentText, fontWeight: 800, fontSize: 14 }}>Cambiar</span>
+            <span style={{ color: C.accentText, fontWeight: 600, fontSize: 14 }}>Cambiar</span>
           </button>
           <Field label="Participaciones" inputMode="decimal" autoFocus value={shares} onChange={e => setShares(e.target.value)} />
           <Field label="Precio medio de compra (€)" inputMode="decimal" value={price} onChange={e => setPrice(e.target.value)} />
@@ -307,16 +307,16 @@ export function ManualPositionSheet({ open, onClose }: { open: boolean; onClose:
         <div>
           <Field label="Buscar valor" icon="search" placeholder="Apple, VWCE, MSCI World…" autoFocus value={q} onChange={e => setQ(e.target.value)} />
           {search.isFetching && <Skeleton h={48} r={14} />}
-          {!search.isFetching && term.length >= 2 && (search.data ?? []).length === 0 && <p style={{ margin: '4px 0', color: C.muted, fontWeight: 600 }}>Sin resultados.</p>}
+          {!search.isFetching && term.length >= 2 && (search.data ?? []).length === 0 && <p style={{ margin: '4px 0', color: C.muted, fontWeight: 500 }}>Sin resultados.</p>}
           {(search.data ?? []).slice(0, 8).map((r, i) => (
             <div key={r.ticker}>
               {i > 0 && <Divider margin="0" />}
-              <button type="button" onClick={() => setPick(r)} style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 10, alignItems: 'center', border: 0, background: 'transparent', color: C.text, padding: '10px 0', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
+              <button type="button" onClick={() => setPick(r)} style={{ width: '100%', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 12, alignItems: 'center', border: 0, background: 'transparent', color: C.text, padding: '12px 0', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
                 <span style={{ minWidth: 0 }}>
-                  <span style={{ display: 'block', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
-                  <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 700 }}>{`${r.ticker} · ${r.exchange}`}</span>
+                  <span style={{ display: 'block', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
+                  <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 500 }}>{`${r.ticker} · ${r.exchange}`}</span>
                 </span>
-                <span style={{ fontSize: 12, color: C.muted, fontWeight: 700 }}>{r.type_disp}</span>
+                <span style={{ fontSize: 12, color: C.muted, fontWeight: 500 }}>{r.type_disp}</span>
               </button>
             </div>
           ))}

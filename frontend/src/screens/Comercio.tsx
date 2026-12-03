@@ -54,7 +54,7 @@ export default function Comercio() {
       <BackBtn />
       {merchant && <MerchantTile name={title} merchant={merchant} category={cat?.name} type={cat?.type} size={pc ? 44 : 40} />}
       <div style={{ flex: 1, minWidth: 0 }}>
-        <h1 style={{ margin: 0, fontSize: pc ? 28 : 22, fontWeight: 800, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</h1>
+        <h1 style={{ margin: 0, fontSize: pc ? 28 : 22, fontWeight: 600, letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</h1>
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
         <RoundBtn icon="dots" label="Más opciones" bg={C.card} onClick={() => setMenu(true)} />
@@ -74,13 +74,13 @@ export default function Comercio() {
         <Empty icon="search" title="Sin movimientos" text={`No hay movimientos de ${name}.`} />
       ) : (
         <>
-          <section style={{ margin: cardMargin, background: C.card, borderRadius: 24, padding: '16px 18px', boxShadow: 'var(--sh-card)' }}>
+          <section style={{ margin: cardMargin, background: C.card, borderRadius: 24, padding: '16px 20px', boxShadow: 'var(--sh-card)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
               <div>
-                <span style={{ fontSize: 13, color: C.muted, fontWeight: 600 }}>{curCycle ? cycle.cycleRangeLabel : monthName(cur)} · {countLabel(month.length)}</span>
-                <p style={{ margin: '2px 0 0', fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em' }}>{money(monthTotal, { sign: true, euro: true })}</p>
+                <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>{curCycle ? cycle.cycleRangeLabel : monthName(cur)} · {countLabel(month.length)}</span>
+                <p style={{ margin: '2px 0 0', fontSize: 30, fontWeight: 600, letterSpacing: '-0.02em' }}>{money(monthTotal, { sign: true, euro: true })}</p>
               </div>
-              {month.length > 0 && <span style={{ fontSize: 13, color: C.muted, fontWeight: 700 }}>Media {money(averageTicket(monthTotal, month.length))}</span>}
+              {month.length > 0 && <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>Media {money(averageTicket(monthTotal, month.length))}</span>}
             </div>
             <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
               {bars.map(b => (
@@ -88,7 +88,7 @@ export default function Comercio() {
                   <span style={{ width: '100%', height: 70, display: 'flex', alignItems: 'flex-end' }}>
                     <span style={{ display: 'block', width: '100%', height: `${Math.max(b.ratio * 100, b.value > 0 ? 6 : 3)}%`, borderRadius: 7, background: b.current ? 'var(--c-8b85ff)' : 'var(--track)' }} />
                   </span>
-                  <span style={{ fontSize: 11, color: C.muted, fontWeight: 700 }}>{b.label}</span>
+                  <span style={{ fontSize: 11, color: C.muted, fontWeight: 500 }}>{b.label}</span>
                 </span>
               ))}
             </div>
@@ -99,15 +99,15 @@ export default function Comercio() {
               <a role="button" tabIndex={0} onClick={() => setCatFor([latest])} onKeyDown={e => e.key === 'Enter' && setCatFor([latest])}
                 style={{ display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: 0, color: C.text, cursor: 'pointer' }}>
                 <CatTile name={cat?.name} type={cat?.type} />
-                <span style={{ minWidth: 0 }}><span style={{ display: 'block', fontWeight: 700 }}>Categoría</span></span>
-                <span style={{ fontWeight: 700, textAlign: 'right', whiteSpace: 'nowrap' }}>
-                  <span style={{ color: C.accentText, fontWeight: 800, fontSize: 14 }}>{cat?.name ?? 'Sin categoría'} · Cambiar</span>
+                <span style={{ minWidth: 0 }}><span style={{ display: 'block', fontWeight: 600 }}>Categoría</span></span>
+                <span style={{ fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap' }}>
+                  <span style={{ color: C.accentText, fontWeight: 600, fontSize: 14 }}>{cat?.name ?? 'Sin categoría'} · Cambiar</span>
                 </span>
               </a>
             </section>
           )}
 
-          <Label style={pc ? { margin: '22px 4px 8px' } : undefined}>Movimientos</Label>
+          <Label style={pc ? { margin: '24px 4px 8px' } : undefined}>Movimientos</Label>
           <Section style={pc ? { margin: 0 } : undefined}>
             {items.map((tx, i) => (
               <div key={tx.id}>

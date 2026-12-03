@@ -46,18 +46,18 @@ function Page({ children, wide }: { children: ReactNode; wide?: boolean }) {
 function StatCard({ label, value, color }: { label: string; value: ReactNode; color?: string }) {
   return (
     <section style={{ ...card, padding: '16px 20px', minWidth: 0 }}>
-      <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 600 }}>{label}</p>
-      <p style={{ margin: '2px 0 0', fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em', color, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{value}</p>
+      <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500 }}>{label}</p>
+      <p style={{ margin: '2px 0 0', fontSize: 26, fontWeight: 600, letterSpacing: '-0.02em', color, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{value}</p>
     </section>
   )
 }
-const pcLabel: CSSProperties = { margin: '18px 4px 8px' }
-const thStyle: CSSProperties = { fontSize: 12, fontWeight: 700, color: C.muted, whiteSpace: 'nowrap' }
+const pcLabel: CSSProperties = { margin: '20px 4px 8px' }
+const thStyle: CSSProperties = { fontSize: 12, fontWeight: 500, color: C.muted, whiteSpace: 'nowrap' }
 const numCell: CSSProperties = { textAlign: 'right', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }
 const cellText: CSSProperties = { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
 function TableHead({ cols, labels, right = [] }: { cols: string; labels: string[]; right?: number[] }) {
   return (
-    <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: cols, gap: 14, padding: '10px 0 8px' }}>
+    <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: cols, gap: 16, padding: '12px 0 8px' }}>
       {labels.map((l, i) => <span key={i} style={{ ...thStyle, textAlign: right.includes(i) ? 'right' : 'left' }}>{l}</span>)}
     </div>
   )
@@ -77,13 +77,13 @@ function RecurringCalendar({ groups, today }: { groups: RecurringGroup[]; today:
   const total = [...days.values()].reduce((a, gs) => a + amt(gs), 0)
   const left = [...days.entries()].filter(([d]) => d >= today.getDate()).reduce((a, [, gs]) => a + amt(gs), 0)
   return (
-    <section style={{ ...card, padding: '18px 20px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
-        <span style={{ fontWeight: 800, fontSize: 17, textTransform: 'capitalize' }}>{title}</span>
-        <span style={{ fontSize: 13, color: C.muted, fontWeight: 700 }}>{money(total, { euro: true, decimals: 0 })}</span>
+    <section style={{ ...card, padding: '20px 20px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+        <span style={{ fontWeight: 600, fontSize: 17, textTransform: 'capitalize' }}>{title}</span>
+        <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>{money(total, { euro: true, decimals: 0 })}</span>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 4, marginTop: 14 }}>
-        {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(d => <span key={d} style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: C.muted, paddingBottom: 4 }}>{d}</span>)}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 4, marginTop: 16 }}>
+        {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(d => <span key={d} style={{ textAlign: 'center', fontSize: 12, fontWeight: 500, color: C.muted, paddingBottom: 4 }}>{d}</span>)}
         {Array.from({ length: lead }, (_, i) => <span key={`e${i}`} />)}
         {Array.from({ length: n }, (_, i) => {
           const d = i + 1
@@ -93,15 +93,15 @@ function RecurringCalendar({ groups, today }: { groups: RecurringGroup[]; today:
           return (
             <div key={d} title={hits.length ? hits.map(g => `${g.display_name} ${money(-Math.abs(g.avg_amount ?? 0))}`).join('\n') : undefined}
               style={{ height: 46, borderRadius: 12, background: hits.length ? C.field : 'transparent', boxShadow: isToday ? `inset 0 0 0 2px ${C.accent}` : undefined, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, opacity: past ? 0.45 : 1 }}>
-              <span style={{ fontSize: 13, fontWeight: hits.length || isToday ? 800 : 600, color: hits.length || isToday ? C.text : C.muted }}>{d}</span>
-              {hits.length > 0 && <span style={{ fontSize: 10, fontWeight: 800, color: C.red, lineHeight: 1 }}>{fmt0(amt(hits))}</span>}
+              <span style={{ fontSize: 13, fontWeight: hits.length || isToday ? 600 : 500, color: hits.length || isToday ? C.text : C.muted }}>{d}</span>
+              {hits.length > 0 && <span style={{ fontSize: 10, fontWeight: 600, color: C.red, lineHeight: 1 }}>{fmt0(amt(hits))}</span>}
             </div>
           )
         })}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 14, paddingTop: 12, borderTop: `1px solid ${C.line}` }}>
-        <span style={{ fontSize: 13, color: C.muted, fontWeight: 600 }}>Queda por pagar este mes</span>
-        <span style={{ fontSize: 14, fontWeight: 800 }}>{money(left, { euro: true })}</span>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16, paddingTop: 12, borderTop: `1px solid ${C.line}` }}>
+        <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>Queda por pagar este mes</span>
+        <span style={{ fontSize: 14, fontWeight: 600 }}>{money(left, { euro: true })}</span>
       </div>
     </section>
   )
@@ -189,9 +189,9 @@ function usePlanData() {
 /** Título de una tarjeta del resumen con su enlace a la pantalla completa. */
 function CardHead({ title, to, pc }: { title: string; to: string; pc?: boolean }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
-      <h2 style={{ margin: 0, fontSize: pc ? 18 : 17, fontWeight: 800 }}>{title}</h2>
-      <Link to={to} style={{ fontSize: 13, fontWeight: 800, color: C.accentText, display: 'flex', alignItems: 'center', gap: 2, minHeight: 32 }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+      <h2 style={{ margin: 0, fontSize: pc ? 18 : 17, fontWeight: 600 }}>{title}</h2>
+      <Link to={to} style={{ fontSize: 13, fontWeight: 600, color: C.accentText, display: 'flex', alignItems: 'center', gap: 2, minHeight: 32 }}>
         Ver todos<Icon name="chev-r" size={14} />
       </Link>
     </div>
@@ -231,10 +231,10 @@ function BudgetMini({ b, pc }: { b: BudgetStatus; pc?: boolean }) {
   return (
     <Link to="/presupuestos" style={{ display: 'grid', gridTemplateColumns: `${size}px minmax(0, 1fr)`, gap: 12, alignItems: 'center', padding: pc ? '12px 0' : '11px 0', color: C.text }}>
       <span aria-hidden="true" style={{ width: size, height: size, borderRadius: size / 2, background: over ? 'var(--c-3a1a1e)' : col.bg, color: over ? C.red : col.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><CatGlyph name={b.category_name} tone={t} size={16} /></span>
-      <span style={{ display: 'flex', flexDirection: 'column', gap: 7, minWidth: 0 }}>
+      <span style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, gap: 8 }}>
-          <span style={{ fontWeight: 700, ...cellText }}>{b.category_name}</span>
-          <span style={{ fontWeight: 700, color: over ? C.red : C.muted, whiteSpace: 'nowrap' }}>{fmt0(b.spent)} de {fmt0(b.budgeted)} {curSym()}</span>
+          <span style={{ fontWeight: 600, ...cellText }}>{b.category_name}</span>
+          <span style={{ fontWeight: 500, color: over ? C.red : C.muted, whiteSpace: 'nowrap' }}>{fmt0(b.spent)} de {fmt0(b.budgeted)} {curSym()}</span>
         </span>
         <CarryBar b={b} color={col.fg} height={8} />
       </span>
@@ -251,29 +251,29 @@ function BudgetsCard({ list, loading, pc, onNew }: { list: BudgetStatus[] | unde
   const pct = Math.round(tot.ratio * 100)
   const left = payroll.cycles.length ? cycleDaysLeft(payroll.cycles, new Date()) : daysLeftInMonth(new Date())
   const leftText = `Quedan ${left} ${left === 1 ? 'día' : 'días'}`
-  const ring = <Ring ratio={tot.ratio} size={pc ? 60 : 54} stroke={pc ? 7 : 6} color="var(--c-8b85ff)"><span style={{ fontSize: 13, fontWeight: 800 }}>{pct} %</span></Ring>
+  const ring = <Ring ratio={tot.ratio} size={pc ? 60 : 54} stroke={pc ? 7 : 6} color="var(--c-8b85ff)"><span style={{ fontSize: 13, fontWeight: 600 }}>{pct} %</span></Ring>
   const stat = (label: string, value: ReactNode) => (
     <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', minWidth: 0 }}>
-      <span style={{ fontSize: 13, color: C.muted, fontWeight: 600 }}>{label}</span>
-      <span style={{ fontSize: 24, fontWeight: 800, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>{value}</span>
+      <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>{label}</span>
+      <span style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>{value}</span>
     </div>
   )
   const newBtn = !pc && (
     <Btn kind="secondary" icon="plus" height={44} onClick={onNew} style={{ margin: '4px 0 6px', background: C.field, boxShadow: 'none', fontSize: 14, padding: '0 16px 0 12px' }}>Nuevo presupuesto</Btn>
   )
   return (
-    <section style={{ ...card, padding: pc ? '20px 24px 14px' : '18px 18px 8px', ...(pc ? { flex: '999 1 560px', minWidth: 0 } : { margin: '14px 16px 0' }) }}>
+    <section style={{ ...card, padding: pc ? '20px 24px 14px' : '18px 18px 8px', ...(pc ? { flex: '999 1 560px', minWidth: 0 } : { margin: '16px 16px 0' }) }}>
       <CardHead title="Presupuestos" to="/presupuestos" pc={pc} />
       {loading ? <Skeleton h={pc ? 200 : 160} r={16} style={{ margin: '8px 0 12px' }} /> : sorted.length === 0 ? (
         <>
-          <p style={{ margin: '4px 0 12px', color: C.muted, fontWeight: 600, fontSize: 14 }}>Pon un límite a lo que gastas en una categoría.</p>
+          <p style={{ margin: '4px 0 12px', color: C.muted, fontWeight: 500, fontSize: 14 }}>Pon un límite a lo que gastas en una categoría.</p>
           {newBtn}
         </>
       ) : (
         <>
           {pc ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginTop: 10, paddingBottom: 16, borderBottom: `1px solid ${C.line}` }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginTop: 12, paddingBottom: 16, borderBottom: `1px solid ${C.line}` }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                 {ring}
                 {stat('Gastado', money(tot.spent, { euro: true, decimals: 0 }))}
               </div>
@@ -282,13 +282,13 @@ function BudgetsCard({ list, loading, pc, onNew }: { list: BudgetStatus[] | unde
               {stat('Días restantes', left)}
             </div>
           ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8, paddingBottom: 14, borderBottom: `1px solid ${C.line}` }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 8, paddingBottom: 16, borderBottom: `1px solid ${C.line}` }}>
               {ring}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
-                <span style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
-                  {money(tot.spent, { euro: true, decimals: 0 })} <span style={{ fontSize: 14, color: C.muted, fontWeight: 700 }}>de {money(tot.budgeted, { euro: true, decimals: 0 })}</span>
+                <span style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
+                  {money(tot.spent, { euro: true, decimals: 0 })} <span style={{ fontSize: 14, color: C.muted, fontWeight: 500 }}>de {money(tot.budgeted, { euro: true, decimals: 0 })}</span>
                 </span>
-                <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{leftText}</span>
+                <span style={{ fontSize: 12, color: C.muted, fontWeight: 400 }}>{leftText}</span>
               </div>
             </div>
           )}
@@ -320,23 +320,23 @@ function ChargesCard({ list, loading, until, pc }: { list: UpcomingRecurring[] |
     <section style={{ ...card, padding: pc ? '18px 22px 8px' : '18px 18px 8px', margin: pc ? 0 : '12px 16px 0' }}>
       <CardHead title="Próximos cargos" to="/recurrentes" pc={pc} />
       {loading ? <Skeleton h={130} r={16} style={{ margin: '8px 0 12px' }} /> : dated.length === 0 ? (
-        <p style={{ margin: '4px 0 12px', color: C.muted, fontWeight: 600, fontSize: 14 }}>Nada en los próximos 30 días</p>
+        <p style={{ margin: '4px 0 12px', color: C.muted, fontWeight: 500, fontSize: 14 }}>Nada en los próximos 30 días</p>
       ) : (
         <>
           {dated.slice(0, pc ? 4 : 3).map(u => (
             <div key={u.id} style={{ display: 'grid', gridTemplateColumns: `${pc ? 38 : 40}px minmax(0, 1fr) auto`, gap: 12, alignItems: 'center', padding: pc ? '8px 0' : '10px 0' }}>
               <MerchantTile name={u.display_name} merchant={u.merchant} category={u.category?.name} type={u.category?.type ?? 'expense'} size={pc ? 38 : 40} radius={pc ? 13 : 14} />
               <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                <span style={{ fontWeight: 700, fontSize: pc ? 14 : 15, ...cellText }}>{u.display_name}</span>
-                <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{chargeWhen(u.next_expected_date!, today)}</span>
+                <span style={{ fontWeight: 600, fontSize: pc ? 14 : 15, ...cellText }}>{u.display_name}</span>
+                <span style={{ fontSize: 12, color: C.muted, fontWeight: 400 }}>{chargeWhen(u.next_expected_date!, today)}</span>
               </span>
-              <span style={{ fontWeight: 700, fontSize: pc ? 14 : undefined, whiteSpace: 'nowrap' }}>{money(-Math.abs(u.avg_amount ?? 0))}</span>
+              <span style={{ fontWeight: 600, fontSize: pc ? 14 : undefined, whiteSpace: 'nowrap' }}>{money(-Math.abs(u.avg_amount ?? 0))}</span>
             </div>
           ))}
           {pending != null && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '12px 0 10px', borderTop: `1px solid ${C.line}`, marginTop: pc ? 4 : 2 }}>
-              <span style={{ fontSize: 13, color: C.muted, fontWeight: 600 }}>Queda por pagar {w.this}</span>
-              <span style={{ fontSize: 14, fontWeight: 800 }}>{money(pending, { euro: true })}</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '12px 0 12px', borderTop: `1px solid ${C.line}`, marginTop: pc ? 4 : 2 }}>
+              <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>Queda por pagar {w.this}</span>
+              <span style={{ fontSize: 14, fontWeight: 600 }}>{money(pending, { euro: true })}</span>
             </div>
           )}
         </>
@@ -352,7 +352,7 @@ function GoalsCard({ list, loading, pc }: { list: Goal[] | undefined; loading: b
     <section style={{ ...card, padding: pc ? '18px 22px 12px' : '18px 18px 16px', margin: pc ? 0 : '12px 16px 0' }}>
       <CardHead title="Objetivos" to="/objetivos" pc={pc} />
       {loading ? <Skeleton h={90} r={16} style={{ margin: '8px 0 4px' }} /> : active.length === 0 ? (
-        <p style={{ margin: '4px 0 0', color: C.muted, fontWeight: 600, fontSize: 14 }}>Ahorra para algo concreto y mira cómo avanza.</p>
+        <p style={{ margin: '4px 0 0', color: C.muted, fontWeight: 500, fontSize: 14 }}>Ahorra para algo concreto y mira cómo avanza.</p>
       ) : active.slice(0, 3).map(g => {
         const look = goalLook(g)
         const target = goalTarget(g)
@@ -361,13 +361,13 @@ function GoalsCard({ list, loading, pc }: { list: Goal[] | undefined; loading: b
         return (
           <Link key={g.id} to="/objetivos" style={{ display: 'flex', flexDirection: 'column', gap: pc ? 7 : 8, padding: pc ? '8px 0' : '10px 0', color: C.text }}>
             <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 14 }}>
-              <span style={{ fontWeight: 700, ...cellText }}>{g.name}</span>
-              <span style={{ fontWeight: pc ? 700 : 800, color: pc ? C.muted : undefined, whiteSpace: 'nowrap' }}>{pc ? amount : `${pct} %`}</span>
+              <span style={{ fontWeight: 600, ...cellText }}>{g.name}</span>
+              <span style={{ fontWeight: 600, color: pc ? C.muted : undefined, whiteSpace: 'nowrap' }}>{pc ? amount : `${pct} %`}</span>
             </span>
             <span style={{ display: 'block', height: pc ? 7 : 8, borderRadius: 99, background: 'var(--track)', overflow: 'hidden' }}>
               <span style={{ display: 'block', width: `${Math.min(100, Math.max(0, pct))}%`, height: '100%', borderRadius: 99, background: look.color }} />
             </span>
-            {!pc && <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{amount}</span>}
+            {!pc && <span style={{ fontSize: 12, color: C.muted, fontWeight: 400 }}>{amount}</span>}
           </Link>
         )
       })}
@@ -408,11 +408,11 @@ export default function Plan() {
           {d.more.length > 0 && (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
               {d.more.map(t => (
-                <Link key={t.id} to={t.to} style={{ ...card, borderRadius: 22, padding: '16px 18px', color: C.text, display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) 16px', gap: 12, alignItems: 'center', minHeight: 72 }}>
+                <Link key={t.id} to={t.to} style={{ ...card, borderRadius: 22, padding: '16px 20px', color: C.text, display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) 16px', gap: 12, alignItems: 'center', minHeight: 72 }}>
                   <MoreIcon t={t} size={40} />
                   <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                    <span style={{ fontWeight: 800, fontSize: 15 }}>{t.title}</span>
-                    <span style={{ fontSize: 13, color: C.muted, fontWeight: 600, ...cellText }}>{t.sub || ' '}</span>
+                    <span style={{ fontWeight: 600, fontSize: 15 }}>{t.title}</span>
+                    <span style={{ fontSize: 13, color: C.muted, fontWeight: 500, ...cellText }}>{t.sub || ' '}</span>
                   </span>
                   <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={16} /></span>
                 </Link>
@@ -432,12 +432,12 @@ export default function Plan() {
       {charges}
       {goals}
       {d.more.length > 0 && (
-        <section style={{ ...card, margin: '12px 16px 0', padding: '4px 18px' }}>
+        <section style={{ ...card, margin: '12px 16px 0', padding: '4px 20px' }}>
           {d.more.map((t, i) => (
             <Link key={t.id} to={t.to} style={{ display: 'grid', gridTemplateColumns: '36px minmax(0, 1fr) auto 16px', gap: 12, alignItems: 'center', minHeight: 56, color: C.text, borderTop: i > 0 ? `1px solid ${C.line}` : undefined }}>
               <MoreIcon t={t} size={36} />
-              <span style={{ fontWeight: 700, fontSize: 15 }}>{t.title}</span>
-              <span style={{ fontSize: 13, color: C.muted, fontWeight: 700, whiteSpace: 'nowrap' }}>{t.sub}</span>
+              <span style={{ fontWeight: 600, fontSize: 15 }}>{t.title}</span>
+              <span style={{ fontSize: 13, color: C.muted, fontWeight: 500, whiteSpace: 'nowrap' }}>{t.sub}</span>
               <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={16} /></span>
             </Link>
           ))}
@@ -474,13 +474,13 @@ export function Presupuestos() {
         <Empty icon="pie" title="Sin presupuestos" text="Pon un límite a lo que gastas en una categoría." action={<Btn icon="plus" onClick={() => setEdit('new')}>Nuevo presupuesto</Btn>} />
       ) : (
         <>
-          <section style={{ ...card, margin: '16px 16px 0', padding: '18px 20px' }}>
+          <section style={{ ...card, margin: '16px 16px 0', padding: '20px 20px' }}>
             <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
               <Ring ratio={tot.ratio} size={64} stroke={8} color="var(--c-8b85ff)">{pct} %</Ring>
               <div>
-                <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 600 }}>Gastado de {fmt0(tot.budgeted)} {curSym()}</p>
-                <p style={{ margin: 0, fontSize: 26, fontWeight: 800 }}>{money(tot.spent, { euro: true })}</p>
-                <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>Quedan {left} {left === 1 ? 'día' : 'días'}</span>
+                <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500 }}>Gastado de {fmt0(tot.budgeted)} {curSym()}</p>
+                <p style={{ margin: 0, fontSize: 26, fontWeight: 600 }}>{money(tot.spent, { euro: true })}</p>
+                <span style={{ fontSize: 12, color: C.muted, fontWeight: 400 }}>Quedan {left} {left === 1 ? 'día' : 'días'}</span>
               </div>
             </div>
           </section>
@@ -502,16 +502,16 @@ export function Presupuestos() {
 function BudgetRow({ b, onClick }: { b: BudgetStatus; onClick: () => void }) {
   const tone = TONE_COLORS[budgetTone(b.pct_used)]
   return (
-    <a role="button" tabIndex={0} onClick={onClick} onKeyDown={e => e.key === 'Enter' && onClick()} style={{ display: 'block', padding: '11px 0', color: C.text, cursor: 'pointer' }}>
+    <a role="button" tabIndex={0} onClick={onClick} onKeyDown={e => e.key === 'Enter' && onClick()} style={{ display: 'block', padding: '12px 0', color: C.text, cursor: 'pointer' }}>
       <div style={{ display: 'grid', gridTemplateColumns: '36px 1fr auto', gap: 12, alignItems: 'center' }}>
         <CatTile name={b.category_name} type="expense" size={36} radius={18} icon={17} />
         <span style={{ minWidth: 0 }}>
-          <span style={{ display: 'block', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.category_name}</span>
-          <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{fmt2(b.spent)} de {fmtAuto(b.budgeted)} {curSym()}</span>
+          <span style={{ display: 'block', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.category_name}</span>
+          <span style={{ fontSize: 12, color: C.muted, fontWeight: 400 }}>{fmt2(b.spent)} de {fmtAuto(b.budgeted)} {curSym()}</span>
         </span>
-        <span style={{ background: tone.bg, color: tone.fg, borderRadius: 99, padding: '3px 10px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>{Math.round(b.pct_used)} %</span>
+        <span style={{ background: tone.bg, color: tone.fg, borderRadius: 99, padding: '4px 12px', fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap' }}>{Math.round(b.pct_used)} %</span>
       </div>
-      <div style={{ margin: '10px 0 0 48px' }}>
+      <div style={{ margin: '12px 0 0 48px' }}>
         <CarryBar b={b} color={tone.fg} height={8} />
       </div>
     </a>
@@ -546,10 +546,10 @@ function BudgetSheet({ budget, onClose }: { budget: BudgetStatus | null; onClose
         <PickField label="Categoría" onClick={() => setPick(true)} lead={catName ? <CatTile name={catName} type="expense" size={32} radius={16} icon={16} /> : undefined}>
           {catName ?? 'Elegir categoría'}
         </PickField>
-        <Field label="Límite al mes" inputMode="decimal" placeholder="0,00" value={amount} onChange={e => setAmount(e.target.value)} trail={<span style={{ color: C.muted, fontWeight: 700 }}>{curSym()}</span>}
+        <Field label="Límite al mes" inputMode="decimal" placeholder="0,00" value={amount} onChange={e => setAmount(e.target.value)} trail={<span style={{ color: C.muted, fontWeight: 500 }}>{curSym()}</span>}
           onKeyDown={e => { if (e.key === 'Enter' && valid) save.mutate() }} autoFocus={!!budget} />
         {budget && !!budget.carryover && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '4px 4px 12px', fontSize: 14, fontWeight: 700 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '4px 4px 12px', fontSize: 14, fontWeight: 500 }}>
             <span style={{ color: C.muted }}>{budget.carryover > 0 ? 'Sobrante de ciclos anteriores' : 'Exceso de ciclos anteriores'}</span>
             <span style={{ color: budget.carryover > 0 ? C.green : C.red, whiteSpace: 'nowrap' }}>{budget.carryover > 0 ? '+' : '−'}{fmt2(Math.abs(budget.carryover))} {curSym()}</span>
           </div>
@@ -610,35 +610,35 @@ export function Recurrentes() {
       {active.map((g, i) => (
         <div key={g.id}>
           {i > 0 && <Divider margin="0" />}
-          <a role="button" tabIndex={0} onClick={() => setOpen(g)} onKeyDown={e => e.key === 'Enter' && setOpen(g)} style={{ display: 'grid', gridTemplateColumns: pc ? '40px minmax(0, 1fr) minmax(0, 200px) 110px' : '40px minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '10px 0', color: C.text, cursor: 'pointer' }}>
+          <a role="button" tabIndex={0} onClick={() => setOpen(g)} onKeyDown={e => e.key === 'Enter' && setOpen(g)} style={{ display: 'grid', gridTemplateColumns: pc ? '40px minmax(0, 1fr) minmax(0, 200px) 110px' : '40px minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '12px 0', color: C.text, cursor: 'pointer' }}>
             <MerchantTile name={g.display_name} merchant={g.merchant} category={g.category?.name} type={g.category?.type ?? 'expense'} />
             {pc ? (
               <>
-                <span style={{ minWidth: 0, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.display_name}</span>
-                <span style={{ minWidth: 0, fontSize: 13, color: C.muted, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{recurringWhen(g.next_expected_date, g.period_days, today)}</span>
+                <span style={{ minWidth: 0, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.display_name}</span>
+                <span style={{ minWidth: 0, fontSize: 13, color: C.muted, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{recurringWhen(g.next_expected_date, g.period_days, today)}</span>
               </>
             ) : (
               <span style={{ minWidth: 0 }}>
-                <span style={{ display: 'block', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.display_name}</span>
-                <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 600 }}>{recurringWhen(g.next_expected_date, g.period_days, today)}</span>
+                <span style={{ display: 'block', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.display_name}</span>
+                <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 400 }}>{recurringWhen(g.next_expected_date, g.period_days, today)}</span>
               </span>
             )}
-            <span style={{ fontWeight: 700, whiteSpace: 'nowrap', textAlign: 'right' }}>{g.avg_amount != null ? money(-Math.abs(g.avg_amount)) : ''}</span>
+            <span style={{ fontWeight: 600, whiteSpace: 'nowrap', textAlign: 'right' }}>{g.avg_amount != null ? money(-Math.abs(g.avg_amount)) : ''}</span>
           </a>
         </div>
       ))}
     </Section>
   )
   const suggestCard = (g: RecurringGroup) => (
-    <section key={g.id} style={{ ...card, margin: pc ? '0 0 10px' : '0 16px 10px', padding: '14px 16px' }}>
+    <section key={g.id} style={{ ...card, margin: pc ? '0 0 10px' : '0 16px 10px', padding: '16px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <span style={{ width: 40, height: 40, borderRadius: 14, background: C.soft, color: C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon name="sparkle" size={20} /></span>
+        <span style={{ width: 40, height: 40, borderRadius: 14, background: C.soft, color: C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon name="repeat" size={20} /></span>
         <span role="button" tabIndex={0} onClick={() => setOpen(g)} onKeyDown={e => e.key === 'Enter' && setOpen(g)} style={{ flex: 1, minWidth: 0, cursor: 'pointer' }}>
-          <span style={{ display: 'block', fontWeight: 700 }}>¿{g.display_name} es recurrente?</span>
-          <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{g.avg_amount != null ? `${fmt2(Math.abs(g.avg_amount))} ${curSym()} ` : ''}{recurringWhen(null, g.period_days, today).toLowerCase()}</span>
+          <span style={{ display: 'block', fontWeight: 600 }}>¿{g.display_name} es recurrente?</span>
+          <span style={{ fontSize: 12, color: C.muted, fontWeight: 400 }}>{g.avg_amount != null ? `${fmt2(Math.abs(g.avg_amount))} ${curSym()} ` : ''}{recurringWhen(null, g.period_days, today).toLowerCase()}</span>
         </span>
         <button type="button" aria-label={`Descartar ${g.display_name}`} title="Descartar" onClick={() => dismiss(g)} style={{ width: 34, height: 34, flex: 'none', border: 0, borderRadius: 10, background: C.field, color: C.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon name="close" size={16} /></button>
-        <button type="button" onClick={() => toggle(g, true)} style={{ height: 34, padding: '0 14px', border: 0, borderRadius: 10, background: C.accent, color: C.white, font: "800 13px 'Manrope', sans-serif", cursor: 'pointer' }}>Añadir</button>
+        <button type="button" onClick={() => toggle(g, true)} style={{ height: 34, padding: '0 16px', border: 0, borderRadius: 10, background: C.accent, color: C.white, font: "600 13px 'Manrope', sans-serif", cursor: 'pointer' }}>Añadir</button>
       </div>
     </section>
   )
@@ -654,14 +654,14 @@ export function Recurrentes() {
     const title = c.kind === 'missed' ? `${g.display_name} no se ha cobrado`
       : `${g.display_name} ha ${c.kind === 'up' ? 'subido' : 'bajado'} ${eur(Math.abs(c.amount - (c.previous ?? 0)))}`
     const sub = c.kind === 'missed' ? `Tocaba el ${dayMonth(c.date)}` : `Antes ${eur(c.previous ?? 0)}, ahora ${eur(c.amount)}`
-    const btn: CSSProperties = { height: 34, padding: '0 14px', border: 0, borderRadius: 10, font: "800 13px 'Manrope', sans-serif", cursor: 'pointer', flex: 'none' }
+    const btn: CSSProperties = { height: 34, padding: '0 16px', border: 0, borderRadius: 10, font: "600 13px 'Manrope', sans-serif", cursor: 'pointer', flex: 'none' }
     return (
-      <section key={g.id} style={{ ...card, margin: pc ? '0 0 10px' : '0 16px 10px', padding: '14px 16px' }}>
+      <section key={g.id} style={{ ...card, margin: pc ? '0 0 10px' : '0 16px 10px', padding: '16px 16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <MerchantTile name={g.display_name} merchant={g.merchant} category={g.category?.name} type={g.category?.type ?? 'expense'} />
           <span role="button" tabIndex={0} onClick={() => setOpen(g)} onKeyDown={e => e.key === 'Enter' && setOpen(g)} style={{ flex: 1, minWidth: 0, cursor: 'pointer' }}>
-            <span style={{ display: 'block', fontWeight: 700, color: c.kind === 'up' ? C.red : c.kind === 'down' ? C.green : C.text }}>{title}</span>
-            <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{sub}</span>
+            <span style={{ display: 'block', fontWeight: 600, color: c.kind === 'up' ? C.red : c.kind === 'down' ? C.green : C.text }}>{title}</span>
+            <span style={{ fontSize: 12, color: C.muted, fontWeight: 400 }}>{sub}</span>
           </span>
           {c.kind === 'missed' ? (
             <>
@@ -678,7 +678,7 @@ export function Recurrentes() {
 
   const dismissedBlock = dismissed.length > 0 && (
     <>
-      <button type="button" aria-expanded={showDismissed} onClick={() => setShowDismissed(s => !s)} style={{ display: 'flex', alignItems: 'center', gap: 6, margin: pc ? '18px 4px 8px' : '18px 20px 8px', padding: 0, border: 0, background: 'transparent', color: C.muted, font: "800 13px 'Manrope', sans-serif", cursor: 'pointer' }}>
+      <button type="button" aria-expanded={showDismissed} onClick={() => setShowDismissed(s => !s)} style={{ display: 'flex', alignItems: 'center', gap: 6, margin: pc ? '18px 4px 8px' : '18px 20px 8px', padding: 0, border: 0, background: 'transparent', color: C.muted, font: "500 13px 'Manrope', sans-serif", cursor: 'pointer' }}>
         Descartados ({dismissed.length})
         <span style={{ display: 'flex', transform: showDismissed ? 'rotate(180deg)' : undefined }}><Icon name="chev-d" size={14} /></span>
       </button>
@@ -687,10 +687,10 @@ export function Recurrentes() {
           {dismissed.map((g, i) => (
             <div key={g.id}>
               {i > 0 && <Divider margin="0" />}
-              <div style={{ display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '10px 0' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '12px 0' }}>
                 <MerchantTile name={g.display_name} merchant={g.merchant} category={g.category?.name} type={g.category?.type ?? 'expense'} />
-                <span style={{ minWidth: 0, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: C.muted }}>{g.display_name}</span>
-                <button type="button" onClick={() => restore(g)} style={{ height: 34, padding: '0 14px', border: 0, borderRadius: 10, background: C.field, color: C.text, font: "800 13px 'Manrope', sans-serif", cursor: 'pointer' }}>Restaurar</button>
+                <span style={{ minWidth: 0, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: C.muted }}>{g.display_name}</span>
+                <button type="button" onClick={() => restore(g)} style={{ height: 34, padding: '0 16px', border: 0, borderRadius: 10, background: C.field, color: C.text, font: "600 13px 'Manrope', sans-serif", cursor: 'pointer' }}>Restaurar</button>
               </div>
             </div>
           ))}
@@ -706,13 +706,13 @@ export function Recurrentes() {
         <div key={g.id}>
           <Divider margin="0" />
           <a role="button" tabIndex={0} onClick={() => setOpen(g)} onKeyDown={e => e.key === 'Enter' && setOpen(g)}
-            style={{ display: 'grid', gridTemplateColumns: RCOLS, gap: 14, alignItems: 'center', padding: '10px 0', color: C.text, cursor: 'pointer' }}>
+            style={{ display: 'grid', gridTemplateColumns: RCOLS, gap: 16, alignItems: 'center', padding: '12px 0', color: C.text, cursor: 'pointer' }}>
             <MerchantTile name={g.display_name} merchant={g.merchant} category={g.category?.name} type={g.category?.type ?? 'expense'} />
-            <span style={{ ...cellText, fontWeight: 700 }}>{g.display_name}</span>
+            <span style={{ ...cellText, fontWeight: 600 }}>{g.display_name}</span>
             <span style={{ ...cellText, fontWeight: 600, textTransform: 'capitalize' }}>{g.next_expected_date ? dayMonth(g.next_expected_date) : '—'}</span>
-            <span style={{ ...cellText, color: C.muted, fontWeight: 600 }}>{periodText(g.period_days).replace(/^c/, 'C')}</span>
-            <span style={{ ...cellText, color: C.muted, fontWeight: 600 }}>{g.category?.name ?? '—'}</span>
-            <span style={{ ...numCell, fontWeight: 800 }}>{g.avg_amount != null ? money(-Math.abs(g.avg_amount)) : ''}</span>
+            <span style={{ ...cellText, color: C.muted, fontWeight: 500 }}>{periodText(g.period_days).replace(/^c/, 'C')}</span>
+            <span style={{ ...cellText, color: C.muted, fontWeight: 500 }}>{g.category?.name ?? '—'}</span>
+            <span style={{ ...numCell, fontWeight: 600 }}>{g.avg_amount != null ? money(-Math.abs(g.avg_amount)) : ''}</span>
           </a>
         </div>
       ))}
@@ -746,8 +746,8 @@ export function Recurrentes() {
       ) : (
         <>
           <section style={{ ...card, margin: '16px 16px 0', padding: '16px 20px' }}>
-            <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 600 }}>Al mes en fijos</p>
-            <p style={{ margin: 0, fontSize: 30, fontWeight: 800 }}>{money(monthly, { euro: true })}</p>
+            <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500 }}>Al mes en fijos</p>
+            <p style={{ margin: 0, fontSize: 30, fontWeight: 600 }}>{money(monthly, { euro: true })}</p>
           </section>
           {changed.length > 0 && <><Label>Cambios</Label>{changed.map(changeCard)}</>}
           {active.length > 0 && <><Label>Próximos</Label>{activeList}</>}
@@ -785,7 +785,7 @@ function RecurringSheet({ group: g, onClose, onAdd, onDismiss, onDelete }: {
     <Sheet open onClose={onClose} title={g.display_name}>
       {options.length > 1 && (
         <>
-          <p style={{ margin: '0 0 2px', fontSize: 13, color: C.muted, fontWeight: 700 }}>Importe</p>
+          <p style={{ margin: '0 0 2px', fontSize: 13, color: C.muted, fontWeight: 500 }}>Importe</p>
           {options.slice(0, 6).map(o => (
             <SheetOption key={o.amount} selected={manual && o.amount === current} title={`${fmt2(o.amount)} ${curSym()}`}
               sub={o.count === 1 ? `1 vez · ${shortDate(o.last_date)}` : `${o.count} veces · último ${shortDate(o.last_date)}`} onClick={() => pick(o.amount)} />
@@ -824,21 +824,21 @@ export function Objetivos() {
     const target = goalTarget(g)
     const pct = Math.round(g.progress_pct)
     return (
-      <a key={g.id} role="button" tabIndex={0} onClick={() => setEdit(g)} onKeyDown={e => e.key === 'Enter' && setEdit(g)} style={{ ...card, display: 'block', margin: pc ? 0 : '12px 16px 0', padding: '16px 18px', color: C.text, cursor: 'pointer' }}>
-        <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+      <a key={g.id} role="button" tabIndex={0} onClick={() => setEdit(g)} onKeyDown={e => e.key === 'Enter' && setEdit(g)} style={{ ...card, display: 'block', margin: pc ? 0 : '12px 16px 0', padding: '16px 20px', color: C.text, cursor: 'pointer' }}>
+        <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           <span style={{ width: 44, height: 44, borderRadius: 15, background: C.field, color: look.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon name={look.icon} size={22} /></span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontWeight: 800 }}>{g.name}</span>
-            <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{goalSub(g, today)}</span>
+            <span style={{ display: 'block', fontWeight: 600 }}>{g.name}</span>
+            <span style={{ fontSize: 12, color: C.muted, fontWeight: 400 }}>{goalSub(g, today)}</span>
           </div>
-          <span style={{ fontWeight: 800 }}>{pct} %</span>
+          <span style={{ fontWeight: 600 }}>{pct} %</span>
         </div>
-        <div style={{ marginTop: 14 }}>
+        <div style={{ marginTop: 16 }}>
           <div style={{ height: 8, borderRadius: 99, background: 'var(--track)', overflow: 'hidden' }}><div style={{ width: `${Math.min(100, Math.max(0, pct))}%`, height: '100%', borderRadius: 99, background: look.color }} /></div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
-          <span style={{ fontSize: 13, color: C.muted, fontWeight: 700 }}>{fmtAuto(g.current_amount)} {curSym()}</span>
-          {target != null && <span style={{ fontSize: 13, color: C.muted, fontWeight: 600 }}>de {fmtAuto(target)} {curSym()}</span>}
+          <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>{fmtAuto(g.current_amount)} {curSym()}</span>
+          {target != null && <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>de {fmtAuto(target)} {curSym()}</span>}
         </div>
       </a>
     )
@@ -853,18 +853,18 @@ export function Objetivos() {
     const pct = Math.round(g.progress_pct)
     return (
       <a key={g.id} role="button" tabIndex={0} onClick={() => setEdit(g)} onKeyDown={e => e.key === 'Enter' && setEdit(g)}
-        style={{ ...card, display: 'flex', flexDirection: 'column', gap: 18, padding: '20px 22px', color: C.text, cursor: 'pointer' }}>
-        <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+        style={{ ...card, display: 'flex', flexDirection: 'column', gap: 20, padding: '20px 24px', color: C.text, cursor: 'pointer' }}>
+        <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           <Ring ratio={pct / 100} size={60} stroke={6} color={look.color}><span style={{ color: look.color, display: 'flex' }}><Icon name={look.icon} size={22} /></span></Ring>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontWeight: 800, fontSize: 17, ...cellText }}>{g.name}</span>
-            <span style={{ display: 'block', fontSize: 13, color: C.muted, fontWeight: 600, ...cellText }}>{goalSub(g, today)}</span>
+            <span style={{ display: 'block', fontWeight: 600, fontSize: 17, ...cellText }}>{g.name}</span>
+            <span style={{ display: 'block', fontSize: 13, color: C.muted, fontWeight: 500, ...cellText }}>{goalSub(g, today)}</span>
           </div>
-          <span style={{ fontWeight: 800, fontSize: 18 }}>{pct} %</span>
+          <span style={{ fontWeight: 600, fontSize: 18 }}>{pct} %</span>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, marginTop: 'auto' }}>
-          <span style={{ fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em' }}>{money(g.current_amount, { euro: true })}</span>
-          {target != null && <span style={{ fontSize: 14, color: C.muted, fontWeight: 600, whiteSpace: 'nowrap' }}>de {money(target, { euro: true, decimals: 0 })}</span>}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginTop: 'auto' }}>
+          <span style={{ fontSize: 26, fontWeight: 600, letterSpacing: '-0.02em' }}>{money(g.current_amount, { euro: true })}</span>
+          {target != null && <span style={{ fontSize: 14, color: C.muted, fontWeight: 500, whiteSpace: 'nowrap' }}>de {money(target, { euro: true, decimals: 0 })}</span>}
         </div>
       </a>
     )
@@ -882,8 +882,8 @@ export function Objetivos() {
           <section style={{ ...card, padding: '20px 24px', display: 'flex', flexDirection: 'column' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                 <div>
-                  <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 600 }}>Ahorrado en objetivos</p>
-                  <p style={{ margin: '2px 0 0', fontSize: 36, fontWeight: 800, letterSpacing: '-0.03em' }}>{money(saved, { euro: true })}</p>
+                  <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500 }}>Ahorrado en objetivos</p>
+                  <p style={{ margin: '2px 0 0', fontSize: 36, fontWeight: 600, letterSpacing: '-0.03em' }}>{money(saved, { euro: true })}</p>
                 </div>
                 <Btn kind="secondary" icon="plus" height={40} onClick={() => setContribute(true)} style={{ width: 'auto', padding: '0 16px 0 12px', background: C.field, boxShadow: 'none', fontSize: 14 }}>Aportar</Btn>
               </div>
@@ -892,7 +892,7 @@ export function Objetivos() {
                   <div style={{ height: 8, borderRadius: 99, background: 'var(--track)', overflow: 'hidden' }}>
                     <div style={{ width: `${Math.min(100, (saved / targetSum) * 100)}%`, height: '100%', borderRadius: 99, background: C.accent }} />
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 13, color: C.muted, fontWeight: 600 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, fontSize: 13, color: C.muted, fontWeight: 500 }}>
                     <span>{list.length} {list.length === 1 ? 'objetivo' : 'objetivos'}</span>
                     <span>de {money(targetSum, { euro: true, decimals: 0 })}</span>
                   </div>
@@ -948,10 +948,10 @@ function GoalSheet({ goal, onClose }: { goal: Goal | null; onClose: () => void }
   return (
     <Sheet open onClose={onClose} title={goal ? goal.name : 'Nuevo objetivo'}>
       <Field label="Nombre" placeholder="Vacaciones" value={name} onChange={e => setName(e.target.value)} autoFocus={!goal} />
-      <Field label="Cantidad" inputMode="decimal" placeholder="0,00" value={target} onChange={e => setTarget(e.target.value)} trail={<span style={{ color: C.muted, fontWeight: 700 }}>{curSym()}</span>} />
+      <Field label="Cantidad" inputMode="decimal" placeholder="0,00" value={target} onChange={e => setTarget(e.target.value)} trail={<span style={{ color: C.muted, fontWeight: 500 }}>{curSym()}</span>} />
       <Field label="Fecha límite" type="date" value={deadline} onChange={e => setDeadline(e.target.value)} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, background: C.field, borderRadius: 16, padding: '0 16px', height: 52, margin: '0 0 12px' }}>
-        <span style={{ flex: 1, fontWeight: 700 }}>Aportar con cada nómina</span>
+        <span style={{ flex: 1, fontWeight: 600 }}>Aportar con cada nómina</span>
         <Switch on={auto} onChange={setAuto} label="Aportar con cada nómina" />
       </div>
       {auto && (
@@ -960,7 +960,7 @@ function GoalSheet({ goal, onClose }: { goal: Goal | null; onClose: () => void }
             options={[['amount', `Fijo (${curSym()})`], ['percent', '% de la nómina']]} style={{ marginBottom: 12 }} />
           <Field label={mode === 'amount' ? 'Cantidad por nómina' : 'Porcentaje de la nómina'} inputMode="decimal"
             placeholder={mode === 'amount' ? '0,00' : '10'} value={autoVal} onChange={e => setAutoVal(e.target.value)}
-            trail={<span style={{ color: C.muted, fontWeight: 700 }}>{mode === 'amount' ? curSym() : '%'}</span>} />
+            trail={<span style={{ color: C.muted, fontWeight: 500 }}>{mode === 'amount' ? curSym() : '%'}</span>} />
         </>
       )}
       <Btn disabled={!valid || save.isPending} onClick={() => save.mutate()} style={{ marginTop: 6 }}>Guardar</Btn>
@@ -993,7 +993,7 @@ function ContributeSheet({ goals, onClose }: { goals: Goal[]; onClose: () => voi
   }
   return (
     <Sheet open onClose={onClose} title={`Aportar a ${goal.name}`}>
-      <Field label="Cantidad" inputMode="decimal" placeholder="0,00" value={amount} autoFocus onChange={e => setAmount(e.target.value)} trail={<span style={{ color: C.muted, fontWeight: 700 }}>{curSym()}</span>}
+      <Field label="Cantidad" inputMode="decimal" placeholder="0,00" value={amount} autoFocus onChange={e => setAmount(e.target.value)} trail={<span style={{ color: C.muted, fontWeight: 500 }}>{curSym()}</span>}
         onKeyDown={e => { if (e.key === 'Enter' && value) save.mutate() }} />
       <Btn disabled={!value || value <= 0 || save.isPending} onClick={() => save.mutate()} style={{ marginTop: 6 }}>Aportar</Btn>
     </Sheet>
@@ -1032,14 +1032,14 @@ export function Deudas() {
         <div key={d.id}>
           {i > 0 && <Divider />}
           <a role="button" tabIndex={0} onClick={() => setOpen(d)} onKeyDown={e => e.key === 'Enter' && setOpen(d)} style={{ display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) auto 18px', gap: 12, alignItems: 'center', padding: '9px 0', color: C.text, cursor: 'pointer' }}>
-            <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: '50%', background: C.field, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>{d.name.trim().charAt(0).toUpperCase()}</span>
+            <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: '50%', background: C.field, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600 }}>{d.name.trim().charAt(0).toUpperCase()}</span>
             <span style={{ minWidth: 0 }}>
-              <span style={{ display: 'block', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.name}</span>
-              <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{debtSub(d)}</span>
+              <span style={{ display: 'block', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.name}</span>
+              <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{debtSub(d)}</span>
             </span>
             {d.is_settled
-              ? <span style={{ fontWeight: 700, textAlign: 'right', whiteSpace: 'nowrap', color: C.muted }}>{money(d.total_amount)}</span>
-              : <span style={{ fontWeight: 700, textAlign: 'right', whiteSpace: 'nowrap', color: positive ? C.green : C.red }}>{money(positive ? d.remaining_amount : -d.remaining_amount, { sign: true })}</span>}
+              ? <span style={{ fontWeight: 500, textAlign: 'right', whiteSpace: 'nowrap', color: C.muted }}>{money(d.total_amount)}</span>
+              : <span style={{ fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap', color: positive ? C.green : C.red }}>{money(positive ? d.remaining_amount : -d.remaining_amount, { sign: true })}</span>}
             <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={18} /></span>
           </a>
         </div>
@@ -1055,13 +1055,13 @@ export function Deudas() {
         <div key={d.id}>
           <Divider margin="0" />
           <a role="button" tabIndex={0} onClick={() => setOpen(d)} onKeyDown={e => e.key === 'Enter' && setOpen(d)}
-            style={{ display: 'grid', gridTemplateColumns: DCOLS, gap: 14, alignItems: 'center', padding: '10px 0', color: C.text, cursor: 'pointer' }}>
-            <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: '50%', background: C.field, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>{d.name.trim().charAt(0).toUpperCase()}</span>
-            <span style={{ ...cellText, fontWeight: 700 }}>{d.name}</span>
-            <span style={{ ...cellText, color: d.description ? C.text : C.muted, fontWeight: 600 }}>{d.description || '—'}</span>
-            <span style={{ ...cellText, color: C.muted, fontWeight: 600 }}>{d.due_date ? shortDate(d.due_date) : '—'}</span>
-            <span style={{ ...numCell, color: C.muted, fontWeight: 600 }}>{money(d.is_settled ? d.total_amount : d.paid_amount)}</span>
-            <span style={{ ...numCell, fontWeight: 800, color: d.is_settled ? C.muted : positive ? C.green : C.red }}>
+            style={{ display: 'grid', gridTemplateColumns: DCOLS, gap: 16, alignItems: 'center', padding: '12px 0', color: C.text, cursor: 'pointer' }}>
+            <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: '50%', background: C.field, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600 }}>{d.name.trim().charAt(0).toUpperCase()}</span>
+            <span style={{ ...cellText, fontWeight: 600 }}>{d.name}</span>
+            <span style={{ ...cellText, color: d.description ? C.text : C.muted, fontWeight: 500 }}>{d.description || '—'}</span>
+            <span style={{ ...cellText, color: C.muted, fontWeight: 500 }}>{d.due_date ? shortDate(d.due_date) : '—'}</span>
+            <span style={{ ...numCell, color: C.muted, fontWeight: 500 }}>{money(d.is_settled ? d.total_amount : d.paid_amount)}</span>
+            <span style={{ ...numCell, fontWeight: 500, color: d.is_settled ? C.muted : positive ? C.green : C.red }}>
               {d.is_settled ? '—' : money(positive ? d.remaining_amount : -d.remaining_amount, { sign: true })}
             </span>
             <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={18} /></span>
@@ -1073,23 +1073,23 @@ export function Deudas() {
   const net = tot.owedToMe - tot.iOwe
   const both = tot.owedToMe + tot.iOwe
   const debtHero = (
-    <section style={{ ...card, padding: '22px 24px' }}>
+    <section style={{ ...card, padding: '24px 24px' }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr)', gap: 24, alignItems: 'end' }}>
         <div>
-          <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 600 }}>Balance</p>
-          <p style={{ margin: '2px 0 0', fontSize: 40, fontWeight: 800, letterSpacing: '-0.03em', color: net > 0 ? C.green : net < 0 ? C.red : C.text }}>{money(net, { euro: true, sign: net !== 0 })}</p>
+          <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500 }}>Balance</p>
+          <p style={{ margin: '2px 0 0', fontSize: 40, fontWeight: 600, letterSpacing: '-0.03em', color: net > 0 ? C.green : net < 0 ? C.red : C.text }}>{money(net, { euro: true, sign: net !== 0 })}</p>
         </div>
         <div>
-          <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 600 }}>Te deben</p>
-          <p style={{ margin: '2px 0 0', fontSize: 24, fontWeight: 800, color: C.green }}>{money(tot.owedToMe, { euro: true })}</p>
+          <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500 }}>Te deben</p>
+          <p style={{ margin: '2px 0 0', fontSize: 24, fontWeight: 600, color: C.green }}>{money(tot.owedToMe, { euro: true })}</p>
         </div>
         <div>
-          <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 600 }}>Debes</p>
-          <p style={{ margin: '2px 0 0', fontSize: 24, fontWeight: 800, color: C.red }}>{money(tot.iOwe, { euro: true })}</p>
+          <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500 }}>Debes</p>
+          <p style={{ margin: '2px 0 0', fontSize: 24, fontWeight: 600, color: C.red }}>{money(tot.iOwe, { euro: true })}</p>
         </div>
       </div>
       {both > 0 && (
-        <div style={{ display: 'flex', gap: 4, height: 8, marginTop: 18 }}>
+        <div style={{ display: 'flex', gap: 4, height: 8, marginTop: 20 }}>
           {tot.owedToMe > 0 && <div style={{ flex: tot.owedToMe, borderRadius: 99, background: C.green }} />}
           {tot.iOwe > 0 && <div style={{ flex: tot.iOwe, borderRadius: 99, background: C.red }} />}
         </div>
@@ -1113,14 +1113,14 @@ export function Deudas() {
         </div>
       ) : (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, margin: '16px 16px 0' }}>
-            <section style={{ ...card, margin: 0, padding: '14px 16px' }}>
-              <span style={{ display: 'block', fontSize: 13, color: C.muted, fontWeight: 600 }}>Te deben</span>
-              <span style={{ display: 'block', fontSize: 22, fontWeight: 800, color: C.green }}>{money(tot.owedToMe)}</span>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, margin: '16px 16px 0' }}>
+            <section style={{ ...card, margin: 0, padding: '16px 16px' }}>
+              <span style={{ display: 'block', fontSize: 13, color: C.muted, fontWeight: 500 }}>Te deben</span>
+              <span style={{ display: 'block', fontSize: 22, fontWeight: 600, color: C.green }}>{money(tot.owedToMe)}</span>
             </section>
-            <section style={{ ...card, margin: 0, padding: '14px 16px' }}>
-              <span style={{ display: 'block', fontSize: 13, color: C.muted, fontWeight: 600 }}>Debes</span>
-              <span style={{ display: 'block', fontSize: 22, fontWeight: 800, color: C.red }}>{money(tot.iOwe)}</span>
+            <section style={{ ...card, margin: 0, padding: '16px 16px' }}>
+              <span style={{ display: 'block', fontSize: 13, color: C.muted, fontWeight: 500 }}>Debes</span>
+              <span style={{ display: 'block', fontSize: 22, fontWeight: 600, color: C.red }}>{money(tot.iOwe)}</span>
             </section>
           </div>
           {owed.length > 0 && <><Label>Te deben</Label>{group(owed, true)}</>}
@@ -1149,9 +1149,9 @@ function DebtSheet({ onClose }: { onClose: () => void }) {
   })
   return (
     <Sheet open onClose={onClose} title="Nueva deuda">
-      <Segmented label="Tipo" value={direction} onChange={setDirection} options={[['OWED_TO_ME', 'Me deben'], ['I_OWE', 'Debo']]} style={{ margin: '0 0 14px' }} />
+      <Segmented label="Tipo" value={direction} onChange={setDirection} options={[['OWED_TO_ME', 'Me deben'], ['I_OWE', 'Debo']]} style={{ margin: '0 0 16px' }} />
       <Field label={direction === 'OWED_TO_ME' ? 'Quién' : 'A quién o qué'} placeholder={direction === 'OWED_TO_ME' ? 'Laura' : 'Préstamo coche'} value={name} onChange={e => setName(e.target.value)} autoFocus />
-      <Field label="Cantidad" inputMode="decimal" placeholder="0,00" value={amount} onChange={e => setAmount(e.target.value)} trail={<span style={{ color: C.muted, fontWeight: 700 }}>{curSym()}</span>} />
+      <Field label="Cantidad" inputMode="decimal" placeholder="0,00" value={amount} onChange={e => setAmount(e.target.value)} trail={<span style={{ color: C.muted, fontWeight: 500 }}>{curSym()}</span>} />
       <Field label="Concepto" placeholder="Cena del sábado" value={desc} onChange={e => setDesc(e.target.value)} />
       <Btn disabled={!valid || save.isPending} onClick={() => save.mutate()} style={{ marginTop: 6 }}>Guardar</Btn>
     </Sheet>
@@ -1184,27 +1184,27 @@ function DebtDetailSheet({ debt, onClose }: { debt: Debt; onClose: () => void })
   const payments = [...debt.payments].sort((a, b) => b.payment_date.localeCompare(a.payment_date))
   return (
     <Sheet open onClose={onClose} title={debt.name}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', margin: '0 4px 14px', fontWeight: 700 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', margin: '0 4px 16px', fontWeight: 600 }}>
         <span style={{ color: C.muted }}>Quedan</span>
         <span style={{ color: owedToMe ? C.green : C.red }}>{money(debt.remaining_amount, { euro: true })}</span>
       </div>
       {!debt.is_settled && <>
-        <Field label={owedToMe ? 'Te ha devuelto' : 'Has pagado'} inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} trail={<span style={{ color: C.muted, fontWeight: 700 }}>{curSym()}</span>} />
+        <Field label={owedToMe ? 'Te ha devuelto' : 'Has pagado'} inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} trail={<span style={{ color: C.muted, fontWeight: 500 }}>{curSym()}</span>} />
         <Field label="Fecha" type="date" value={date} max={todayIso()} onChange={e => setDate(e.target.value)} />
         <Btn disabled={!value || value <= 0 || pay.isPending} onClick={() => pay.mutate()} style={{ marginTop: 6 }}>Apuntar pago</Btn>
       </>}
       {payments.length > 0 && <>
-        <Label style={{ margin: '18px 4px 8px' }}>Pagos</Label>
-        <div style={{ background: C.field, borderRadius: 18, padding: '2px 14px' }}>
+        <Label style={{ margin: '20px 4px 8px' }}>Pagos</Label>
+        <div style={{ background: C.field, borderRadius: 18, padding: '2px 16px' }}>
           {payments.map((p, i) => (
             <div key={p.id}>
               {i > 0 && <Divider margin="0" />}
-              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto 32px', gap: 10, alignItems: 'center', padding: '10px 0' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto 32px', gap: 12, alignItems: 'center', padding: '12px 0' }}>
                 <span style={{ minWidth: 0 }}>
-                  <span style={{ display: 'block', fontWeight: 700 }}>{shortDate(p.payment_date)}{p.payment_date.slice(0, 4) !== year ? ` ${p.payment_date.slice(0, 4)}` : ''}</span>
-                  {p.note && <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.note}</span>}
+                  <span style={{ display: 'block', fontWeight: 600 }}>{shortDate(p.payment_date)}{p.payment_date.slice(0, 4) !== year ? ` ${p.payment_date.slice(0, 4)}` : ''}</span>
+                  {p.note && <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.note}</span>}
                 </span>
-                <span style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{money(p.amount, { euro: true })}</span>
+                <span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{money(p.amount, { euro: true })}</span>
                 <button type="button" aria-label={`Quitar pago del ${shortDate(p.payment_date)}`} onClick={() => removePayment(p.id)}
                   style={{ width: 32, height: 32, border: 0, borderRadius: 99, background: 'transparent', color: C.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                   <Icon name="close" size={16} />
@@ -1245,7 +1245,7 @@ function SavingsLine({ values, id, sel, height = 80, labels }: { values: number[
       {labels && (
         <div aria-hidden="true" style={{ position: 'relative', height: 18, marginTop: 8 }}>
           {labels.map((l, i) => (
-            <span key={i} style={{ position: 'absolute', left: `${(pts[i][0] / w) * 100}%`, transform: 'translateX(-50%)', fontSize: 11, fontWeight: 700, color: i === (sel ?? pts.length - 1) ? C.text : C.muted, whiteSpace: 'nowrap' }}>{l}</span>
+            <span key={i} style={{ position: 'absolute', left: `${(pts[i][0] / w) * 100}%`, transform: 'translateX(-50%)', fontSize: 11, fontWeight: 500, color: i === (sel ?? pts.length - 1) ? C.text : C.muted, whiteSpace: 'nowrap' }}>{l}</span>
           ))}
         </div>
       )}
@@ -1350,33 +1350,33 @@ export function MesAMes() {
     )
   }
   const tile = (icon: 'transfer-in' | 'transfer-out', label: string, color: string, value: number) => (
-    <div style={{ background: C.field, borderRadius: 16, padding: '10px 12px' }}>
-      <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, color }}><Icon name={icon} size={15} />{label}</span>
-      <span style={{ display: 'block', fontSize: 17, fontWeight: 800, marginTop: 2 }}>{money(value)}</span>
+    <div style={{ background: C.field, borderRadius: 16, padding: '12px 12px' }}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 500, color }}><Icon name={icon} size={15} />{label}</span>
+      <span style={{ display: 'block', fontSize: 17, fontWeight: 600, marginTop: 2 }}>{money(value)}</span>
     </div>
   )
 
   const heroCard = cur && (
-    <section style={{ ...card, margin: pc ? 0 : '16px 16px 0', borderRadius: 24, padding: '14px 16px 18px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+    <section style={{ ...card, margin: pc ? 0 : '16px 16px 0', borderRadius: 24, padding: '16px 16px 20px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         {arrow('l')}
         <div style={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 12, color: C.muted, fontWeight: 700 }}>{cur.isOpen ? (isCycle ? 'Ciclo actual' : 'Este mes') : (isCycle ? 'Ciclo' : 'Mes')}</p>
-          <p style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>{name(cur)}</p>
+          <p style={{ margin: 0, fontSize: 12, color: C.muted, fontWeight: 500 }}>{cur.isOpen ? (isCycle ? 'Ciclo actual' : 'Este mes') : (isCycle ? 'Ciclo' : 'Mes')}</p>
+          <p style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>{name(cur)}</p>
         </div>
         {arrow('r')}
       </div>
-      <p style={{ margin: '16px 0 0', fontSize: 14, color: C.muted, fontWeight: 600 }}>{cur.isOpen ? 'Llevas ahorrado' : 'Ahorraste'}</p>
-      <p style={{ margin: '2px 0 0', fontSize: 40, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05 }}>{money(cur.savings, { euro: true, sign: true })}</p>
-      {compare && <div style={{ marginTop: 10 }}>{compare}</div>}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 14 }}>
+      <p style={{ margin: '16px 0 0', fontSize: 14, color: C.muted, fontWeight: 500 }}>{cur.isOpen ? 'Llevas ahorrado' : 'Ahorraste'}</p>
+      <p style={{ margin: '2px 0 0', fontSize: 40, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1.05 }}>{money(cur.savings, { euro: true, sign: true })}</p>
+      {compare && <div style={{ marginTop: 12 }}>{compare}</div>}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 16 }}>
         {tile('transfer-in', 'Entró', C.green, cur.income)}
         {tile('transfer-out', 'Salió', C.red, cur.expenses)}
       </div>
       {investOn && (invested.data?.invested ?? 0) > 0 && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, background: C.field, borderRadius: 16, padding: '10px 12px', marginTop: 10 }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: C.accentText }}><Icon name="invest" size={15} />Invertido</span>
-          <span style={{ fontSize: 17, fontWeight: 800 }}>{money(invested.data!.invested)}</span>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, background: C.field, borderRadius: 16, padding: '12px 12px', marginTop: 12 }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 500, color: C.accentText }}><Icon name="invest" size={15} />Invertido</span>
+          <span style={{ fontSize: 17, fontWeight: 600 }}>{money(invested.data!.invested)}</span>
         </div>
       )}
       <div style={{ marginTop: 12 }}>
@@ -1385,10 +1385,10 @@ export function MesAMes() {
     </section>
   )
   const chartCard = rows.length > 1 && (
-    <section style={{ ...card, margin: pc ? 0 : '12px 16px 0', padding: '16px 18px' }}>
+    <section style={{ ...card, margin: pc ? 0 : '12px 16px 0', padding: '16px 20px' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: 0 }}>
-        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Ahorro</h2>
-        <span style={{ fontSize: 13, color: C.muted, fontWeight: 700 }}>media {money(cycleAverage(rows), { decimals: 0 })} {curSym()}/{unit}</span>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>Ahorro</h2>
+        <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>media {money(cycleAverage(rows), { decimals: 0 })} {curSym()}/{unit}</span>
       </div>
       <div style={{ marginTop: 12 }}><SavingsLine values={rows.map(r => r.savings)} sel={idx} id="g-mesames" /></div>
     </section>
@@ -1397,8 +1397,8 @@ export function MesAMes() {
   const chartPC = rows.length > 1 && (
     <section style={{ ...card, padding: '20px 24px', display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Ahorro por {unit}</h2>
-        <span style={{ fontSize: 13, color: C.muted, fontWeight: 700 }}>media {money(cycleAverage(rows), { decimals: 0 })} {curSym()}/{unit}</span>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>Ahorro por {unit}</h2>
+        <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>media {money(cycleAverage(rows), { decimals: 0 })} {curSym()}/{unit}</span>
       </div>
       <div style={{ marginTop: 'auto', paddingTop: 20 }}><SavingsLine values={rows.map(r => r.savings)} sel={idx} id="g-mesames-pc" height={190} labels={rows.map(short)} /></div>
     </section>
@@ -1415,19 +1415,19 @@ export function MesAMes() {
           <div key={r.key}>
             <Divider margin="0" />
             <button type="button" onClick={() => select(ri)} aria-pressed={active}
-              style={{ width: 'calc(100% + 16px)', margin: '0 -8px', display: 'grid', gridTemplateColumns: MCOLS, gap: 14, alignItems: 'center', padding: '12px 8px', border: 0, borderRadius: 14, background: active ? C.field : 'transparent', color: C.text, font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
-              <span style={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+              style={{ width: 'calc(100% + 16px)', margin: '0 -8px', display: 'grid', gridTemplateColumns: MCOLS, gap: 16, alignItems: 'center', padding: '12px 8px', border: 0, borderRadius: 14, background: active ? C.field : 'transparent', color: C.text, font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
+              <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                 <span style={cellText}>{name(r)}</span>
                 {r.key === best && <Pill>Mejor</Pill>}
               </span>
-              <span style={{ ...numCell, color: C.green, fontWeight: 700 }}>{money(r.income, { decimals: 0 })}</span>
-              <span style={{ ...numCell, color: C.muted, fontWeight: 700 }}>{money(-Math.abs(r.expenses), { decimals: 0, sign: true })}</span>
-              <span style={{ ...numCell, fontWeight: 800 }}>{money(r.savings, { decimals: 0, sign: true })}</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+              <span style={{ ...numCell, color: C.green, fontWeight: 600 }}>{money(r.income, { decimals: 0 })}</span>
+              <span style={{ ...numCell, color: C.muted, fontWeight: 500 }}>{money(-Math.abs(r.expenses), { decimals: 0, sign: true })}</span>
+              <span style={{ ...numCell, fontWeight: 600 }}>{money(r.savings, { decimals: 0, sign: true })}</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                 <span style={{ flex: 1, height: 6, borderRadius: 99, background: 'var(--track)', overflow: 'hidden' }}>
                   {rate != null && <span style={{ display: 'block', width: `${Math.min(100, Math.abs(rate) * 100)}%`, height: '100%', borderRadius: 99, background: rate >= 0 ? C.green : C.red }} />}
                 </span>
-                <span style={{ width: 44, textAlign: 'right', fontSize: 13, fontWeight: 800, color: rate == null ? C.muted : rate >= 0 ? C.text : C.red }}>{rate != null ? `${Math.round(rate * 100)} %` : '—'}</span>
+                <span style={{ width: 44, textAlign: 'right', fontSize: 13, fontWeight: 500, color: rate == null ? C.muted : rate >= 0 ? C.text : C.red }}>{rate != null ? `${Math.round(rate * 100)} %` : '—'}</span>
               </span>
               <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={18} /></span>
             </button>
@@ -1445,16 +1445,16 @@ export function MesAMes() {
           <div key={r.key}>
             {i > 0 && <Divider margin="0" />}
             <button type="button" onClick={() => select(ri)} aria-pressed={active}
-              style={{ width: 'calc(100% + 16px)', margin: '0 -8px', display: 'grid', gridTemplateColumns: '1fr auto auto 18px', gap: 14, alignItems: 'center', padding: '12px 8px', border: 0, borderRadius: 14, background: active ? C.field : 'transparent', color: C.text, font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
-              <span style={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flexWrap: 'wrap' }}>
+              style={{ width: 'calc(100% + 16px)', margin: '0 -8px', display: 'grid', gridTemplateColumns: '1fr auto auto 18px', gap: 16, alignItems: 'center', padding: '12px 8px', border: 0, borderRadius: 14, background: active ? C.field : 'transparent', color: C.text, font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
+              <span style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flexWrap: 'wrap' }}>
                 {name(r)}
                 {r.key === best && <Pill>Mejor</Pill>}
               </span>
               <span style={{ textAlign: 'right' }}>
-                <span style={{ color: C.green, fontWeight: 700 }}>{money(r.income, { decimals: 0 })}</span>
-                <span style={{ display: 'block', fontSize: 12, fontWeight: 700, color: C.muted }}>{money(-Math.abs(r.expenses), { decimals: 0, sign: true })}</span>
+                <span style={{ color: C.green, fontWeight: 600 }}>{money(r.income, { decimals: 0 })}</span>
+                <span style={{ display: 'block', fontSize: 12, fontWeight: 500, color: C.muted }}>{money(-Math.abs(r.expenses), { decimals: 0, sign: true })}</span>
               </span>
-              <span style={{ fontWeight: 800, minWidth: 64, textAlign: 'right' }}>{money(r.savings, { decimals: 0, sign: true })}</span>
+              <span style={{ fontWeight: 600, minWidth: 64, textAlign: 'right' }}>{money(r.savings, { decimals: 0, sign: true })}</span>
               <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={18} /></span>
             </button>
           </div>
@@ -1529,21 +1529,21 @@ export function Logros() {
   return (
     <Page>
       <SubHeader title="Logros" back="/plan" />
-      <section style={{ ...card, margin: '16px 16px 0', padding: '18px 20px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <section style={{ ...card, margin: '16px 16px 0', padding: '20px 20px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <span style={{ width: 52, height: 52, borderRadius: 18, background: 'var(--c-3a2e14)', color: 'var(--c-ffc979)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon name="flame" size={26} /></span>
           <div>
-            <p style={{ margin: 0, fontSize: 26, fontWeight: 800 }}>{streak.current} {streak.current === 1 ? 'día' : 'días'}</p>
-            <span style={{ fontSize: 13, color: C.muted, fontWeight: 600 }}>de racha. Tu récord: {best}</span>
+            <p style={{ margin: 0, fontSize: 26, fontWeight: 600 }}>{streak.current} {streak.current === 1 ? 'día' : 'días'}</p>
+            <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>de racha. Tu récord: {best}</span>
           </div>
         </div>
       </section>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, margin: '12px 16px 0' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, margin: '12px 16px 0' }}>
         {list.map(b => (
-          <div key={b.id} style={{ ...card, borderRadius: 22, padding: '16px 10px', textAlign: 'center', opacity: b.unlocked ? 1 : 0.5 }}>
+          <div key={b.id} style={{ ...card, borderRadius: 22, padding: '16px 12px', textAlign: 'center', opacity: b.unlocked ? 1 : 0.5 }}>
             <span style={{ width: 56, height: 56, borderRadius: '50%', background: b.unlocked ? 'var(--avatar)' : C.field, color: b.unlocked ? C.accentText : C.muted, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Icon name={b.icon} size={26} /></span>
-            <span style={{ display: 'block', fontWeight: 800, fontSize: 14, marginTop: 8 }}>{b.title}</span>
-            <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{b.sub}</span>
+            <span style={{ display: 'block', fontWeight: 600, fontSize: 14, marginTop: 8 }}>{b.title}</span>
+            <span style={{ fontSize: 12, color: C.muted, fontWeight: 400 }}>{b.sub}</span>
           </div>
         ))}
       </div>

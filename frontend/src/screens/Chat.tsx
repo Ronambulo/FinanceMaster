@@ -19,14 +19,14 @@ function Rich({ text }: { text: string }) {
 
 function Bubble({ turn, pending }: { turn: ChatTurn; pending?: string | null }) {
   if (turn.role === 'user') return (
-    <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '0 0 10px' }}>
-      <span style={{ maxWidth: '78%', background: C.accent, color: C.white, borderRadius: '20px 20px 6px 20px', padding: '10px 14px', fontWeight: 600, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{turn.content}</span>
+    <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '0 0 12px' }}>
+      <span style={{ maxWidth: '78%', background: C.accent, color: C.white, borderRadius: '20px 20px 6px 20px', padding: '12px 16px', fontWeight: 600, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{turn.content}</span>
     </div>
   )
   return (
-    <div style={{ display: 'flex', gap: 8, margin: '0 0 10px' }}>
+    <div style={{ display: 'flex', gap: 8, margin: '0 0 12px' }}>
       <span style={{ width: 30, height: 30, borderRadius: '50%', background: 'var(--avatar)', color: C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon name="sparkle" size={16} /></span>
-      <span style={{ maxWidth: '80%', background: C.field, borderRadius: '20px 20px 20px 6px', padding: '10px 14px', fontWeight: 600, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+      <span style={{ maxWidth: '80%', background: C.field, borderRadius: '20px 20px 20px 6px', padding: '12px 16px', fontWeight: 600, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
         {turn.content ? <Rich text={turn.content} /> : <span style={{ color: C.muted }}>{pending || 'Pensando…'}</span>}
       </span>
     </div>
@@ -77,16 +77,16 @@ export function ChatPanel() {
     <div style={{ display: 'flex', flexDirection: 'column', height: 'min(calc(100dvh - 261px), 640px)', minHeight: 320 }}>
       <div ref={scroller} style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
         {turns.length === 0 && (
-          <div style={{ display: 'flex', gap: 8, margin: '0 0 10px' }}>
+          <div style={{ display: 'flex', gap: 8, margin: '0 0 12px' }}>
             <span style={{ width: 30, height: 30, borderRadius: '50%', background: 'var(--avatar)', color: C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon name="sparkle" size={16} /></span>
-            <span style={{ maxWidth: '80%', background: C.field, borderRadius: '20px 20px 20px 6px', padding: '10px 14px', fontWeight: 600 }}>Pregúntame lo que quieras sobre tus gastos.</span>
+            <span style={{ maxWidth: '80%', background: C.field, borderRadius: '20px 20px 20px 6px', padding: '12px 16px', fontWeight: 600 }}>Pregúntame lo que quieras sobre tus gastos.</span>
           </div>
         )}
         {turns.map((t, i) => <Bubble key={i} turn={t} pending={i === turns.length - 1 ? status : null} />)}
       </div>
       <div className="no-scrollbar" style={{ display: 'flex', gap: 8, overflowX: 'auto', margin: '6px 0 12px', flex: 'none' }}>
         {suggestions.map(s => (
-          <button key={s} type="button" disabled={busy} onClick={() => send(s)} style={{ height: 36, padding: '0 14px', border: 0, borderRadius: 99, background: C.field, color: C.text, font: `700 13px ${FONT}`, display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap', cursor: 'pointer', flex: 'none', boxShadow: 'var(--sh-card)' }}>{s}</button>
+          <button key={s} type="button" disabled={busy} onClick={() => send(s)} style={{ height: 36, padding: '0 16px', border: 0, borderRadius: 99, background: C.field, color: C.text, font: `500 13px ${FONT}`, display: 'inline-flex', alignItems: 'center', whiteSpace: 'nowrap', cursor: 'pointer', flex: 'none', boxShadow: 'var(--sh-card)' }}>{s}</button>
         ))}
       </div>
       <form onSubmit={e => { e.preventDefault(); send(text) }} style={{ display: 'flex', gap: 8, alignItems: 'center', flex: 'none' }}>

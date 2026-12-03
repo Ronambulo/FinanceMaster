@@ -111,22 +111,22 @@ function Form({ tx, pc }: { tx: Transaction; pc: boolean }) {
     <div style={pc ? { maxWidth: 560 } : { paddingBottom: 110 }}>
       <header style={{ padding: pc ? 0 : '18px 16px 0', display: 'flex', alignItems: 'center', gap: 12 }}>
         <RoundBtn icon="close" label="Cancelar" onClick={back} />
-        <div style={{ flex: 1, minWidth: 0 }}><h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em' }}>{TITLES[kind]}</h1></div>
+        <div style={{ flex: 1, minWidth: 0 }}><h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em' }}>{TITLES[kind]}</h1></div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" disabled={busy} onClick={save} style={{ height: 44, border: 0, borderRadius: 14, background: C.accent, color: C.white, font: `800 15px ${FONT}`, padding: '0 16px', cursor: 'pointer', opacity: busy ? 0.6 : 1 }}>Guardar</button>
+          <button type="button" disabled={busy} onClick={save} style={{ height: 44, border: 0, borderRadius: 14, background: C.accent, color: C.white, font: `600 15px ${FONT}`, padding: '0 16px', cursor: 'pointer', opacity: busy ? 0.6 : 1 }}>Guardar</button>
         </div>
       </header>
       <div style={{ padding: `14px ${pad}px 0` }}>
         <Segmented label="Tipo" value={kind} onChange={setKind} disabled={kindOff} options={[['expense', 'Gasto'], ['income', 'Ingreso'], ['transfer', 'Traspaso']]} />
       </div>
-      <div style={{ margin: '18px 0 4px', display: 'flex', alignItems: 'baseline', justifyContent: 'center' }}>
+      <div style={{ margin: '20px 0 4px', display: 'flex', alignItems: 'baseline', justifyContent: 'center' }}>
         {manual ? (
           <input ref={amountRef} aria-label="Importe" inputMode="decimal" value={amount} onChange={e => setAmount(cleanAmount(e.target.value))}
-            style={{ width: `${Math.max(amount.length, 1) + 0.5}ch`, maxWidth: '80%', border: 0, background: 'transparent', color: C.text, font: `800 46px ${FONT}`, letterSpacing: '-0.03em', textAlign: 'center', outline: 'none', caretColor: 'var(--c-b3aeff)', padding: 0 }} />
+            style={{ width: `${Math.max(amount.length, 1) + 0.5}ch`, maxWidth: '80%', border: 0, background: 'transparent', color: C.text, font: `600 46px ${FONT}`, letterSpacing: '-0.03em', textAlign: 'center', outline: 'none', caretColor: 'var(--c-b3aeff)', padding: 0 }} />
         ) : (
-          <span style={{ fontSize: 46, fontWeight: 800, letterSpacing: '-0.03em' }}>{amount}</span>
+          <span style={{ fontSize: 46, fontWeight: 600, letterSpacing: '-0.03em' }}>{amount}</span>
         )}
-        <span style={{ fontSize: 28, fontWeight: 800, color: C.muted, marginLeft: 6 }}>{cur()}</span>
+        <span style={{ fontSize: 28, fontWeight: 500, color: C.muted, marginLeft: 6 }}>{cur()}</span>
       </div>
       <div style={{ padding: `0 ${pad}px` }}>
         <Field label="Concepto" id="ed-concepto" value={name} onChange={e => setName(e.target.value)} />
@@ -135,7 +135,7 @@ function Form({ tx, pc }: { tx: Transaction; pc: boolean }) {
         )}
         <PickField label="Cuenta" disabled={!manual} onClick={() => setSheet('account')}
           lead={source === 'manual' ? <IconTile icon="wallet" size={30} radius={9} bg={C.soft} color={C.accentText} iconSize={16} /> : <BankLogo source={source} size={30} radius={9} />}>{accountName(source)}</PickField>
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr)', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr)', gap: 12 }}>
           <div style={{ position: 'relative', minWidth: 0 }}>
             <PickField label="Fecha" disabled={!manual} onClick={() => openPicker(dateRef.current)}
               lead={<span style={{ color: C.muted, display: 'flex', paddingLeft: 4 }}><Icon name="calendar" size={18} /></span>}>{shortDate(date)}</PickField>
@@ -155,14 +155,14 @@ function Form({ tx, pc }: { tx: Transaction; pc: boolean }) {
             <a role="button" tabIndex={0} onClick={() => nav(`/transacciones/${tx.id}/dividir`)} onKeyDown={e => e.key === 'Enter' && nav(`/transacciones/${tx.id}/dividir`)}
               style={{ display: 'grid', gridTemplateColumns: '36px minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '9px 0', color: C.text, cursor: 'pointer' }}>
               <IconTile icon="pie" />
-              <span><span style={{ display: 'block', fontWeight: 700 }}>Dividir en categorías</span></span>
+              <span><span style={{ display: 'block', fontWeight: 600 }}>Dividir en categorías</span></span>
               <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={18} /></span>
             </a>
             <Divider margin="2px 0" />
           </>
         )}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center', padding: canSplit ? '10px 0 8px' : '12px 0' }}>
-          <span style={{ fontWeight: 700 }}>Excluir de estadísticas</span>
+          <span style={{ fontWeight: 600 }}>Excluir de estadísticas</span>
           <Switch on={exclude} onChange={setExclude} label="Excluir" />
         </div>
       </section>

@@ -202,11 +202,11 @@ export default function Movimientos() {
   const toggleSource = (s: string) => setFilters(f => ({ ...f, sources: f.sources.includes(s) ? f.sources.filter(x => x !== s) : [...f.sources, s] }))
 
   const body = loading
-    ? (pc ? <div style={{ display: 'grid', gap: 10 }}>{[0, 1, 2].map(i => <Skeleton key={i} h={52} />)}</div>
-      : <div style={{ padding: '18px 16px 0', display: 'grid', gap: 12 }}><SkelRows n={5} /><SkelRows n={3} /></div>)
+    ? (pc ? <div style={{ display: 'grid', gap: 12 }}>{[0, 1, 2].map(i => <Skeleton key={i} h={52} />)}</div>
+      : <div style={{ padding: '16px 16px 0', display: 'grid', gap: 12 }}><SkelRows n={5} /><SkelRows n={3} /></div>)
     : empty
       ? (narrowed
-        ? <Empty icon="search" title="Nada por aquí" text="Prueba con otra búsqueda u otros filtros."
+        ? <Empty icon="search" title="Nada por aquí" text="Prueba con otra búsqueda u otros filtros"
             action={<Btn kind="secondary" style={{ width: 'auto' }} onClick={() => { setFilters(EMPTY_FILTERS); setSearch('') }}>Quitar filtros</Btn>} />
         : <Empty full={!pc} icon="text-unordered" title="Aún no hay movimientos" text="Importa el extracto de tu banco o añade uno a mano"
             action={<><Btn icon="upload" height={52} style={{ width: 'auto', padding: '0 20px 0 15px' }} onClick={() => nav('/importar')}>Importar CSV</Btn><TextBtn onClick={() => openAdd()}>Añadir a mano</TextBtn></>} />)
@@ -241,17 +241,17 @@ export default function Movimientos() {
     const amountLabel = filters.min || filters.max ? `${filters.min || '0'} – ${filters.max || '∞'}` : 'Importe'
     return (
       <div>
-        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, margin: '0 0 22px' }}>
+        <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, margin: '0 0 24px' }}>
           <div>
-            <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 600 }}>{Math.max(0, total)} {filters.period === 'this' ? w.this : `· ${periodText}`}</p>
-            <h1 style={{ margin: 0, fontSize: 28, fontWeight: 800, letterSpacing: '-0.02em' }}>Movimientos</h1>
+            <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>{Math.max(0, total)} {filters.period === 'this' ? w.this : `· ${periodText}`}</p>
+            <h1 style={{ margin: 0, fontSize: 28, fontWeight: 600, letterSpacing: '-0.02em' }}>Movimientos</h1>
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <label style={{ width: 300, height: 42, boxSizing: 'border-box', borderRadius: 14, background: C.card, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px 0 14px', color: C.muted, boxShadow: 'var(--sh-card)' }}>
+            <label style={{ width: 300, height: 42, boxSizing: 'border-box', borderRadius: 12, background: C.card, display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px 0 12px', color: C.muted, boxShadow: 'var(--sh-card)' }}>
               <Icon name="search" size={17} />
-              <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por nombre, nota o importe" aria-label="Buscar"
-                style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', color: C.text, font: `600 14px ${FONT}`, outline: 'none' }} />
-              <span style={{ fontSize: 12, fontWeight: 800, background: C.field, borderRadius: 8, padding: '3px 7px', color: C.text }}>Ctrl K</span>
+              <input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar" aria-label="Buscar"
+                style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', color: C.text, font: `500 14px ${FONT}`, outline: 'none' }} />
+              <kbd style={{ fontSize: 11, fontWeight: 500, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', border: '1px solid var(--c-2a2b38)', borderRadius: 6, padding: '2px 6px', color: C.muted }}>Ctrl K</kbd>
             </label>
             {!ultra && <Btn kind="secondary" icon="upload" height={42} style={{ width: 'auto', background: C.card, borderRadius: 16, padding: '0 20px 0 15px' }} onClick={() => nav('/importar')}>Importar</Btn>}
             <Btn icon="plus" height={42} style={{ width: 'auto', borderRadius: 16, padding: '0 20px 0 15px' }} onClick={() => openAdd()}>Añadir</Btn>
@@ -265,11 +265,11 @@ export default function Movimientos() {
           {groupChip}
         </div>}
         {body ?? (
-          <section style={{ background: C.card, borderRadius: 22, padding: '16px 8px 6px', boxShadow: 'var(--sh-card)' }}>
+          <section style={{ background: C.card, borderRadius: 20, padding: '16px 8px 8px', boxShadow: 'var(--sh-card)' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
               <thead>
                 <tr>{['Fecha', 'Concepto', 'Categoría', 'Cuenta', 'Importe'].map((h, i) => (
-                  <th key={h} scope="col" style={{ textAlign: i === 4 ? 'right' : 'left', padding: '0 16px 10px', fontSize: 12, fontWeight: 700, color: C.muted }}>{h}</th>
+                  <th key={h} scope="col" style={{ textAlign: i === 4 ? 'right' : 'left', padding: '0 16px 12px', fontSize: 12, fontWeight: 500, color: C.muted }}>{h}</th>
                 ))}</tr>
               </thead>
               <tbody>
@@ -292,8 +292,8 @@ export default function Movimientos() {
       {selected && (
         <header style={{ position: 'absolute', inset: 0, zIndex: 2, background: C.bg, padding: '0 16px', display: 'flex', alignItems: 'flex-end', gap: 12, animation: 'fm-fade .15s' }}>
           <RoundBtn icon="close" label="Salir de la selección" bg={C.card} onClick={() => setSelected(null)} />
-          <h1 style={{ flex: 1, margin: 0, fontSize: 22, fontWeight: 800 }}>{selected.size === 1 ? '1 seleccionado' : `${selected.size} seleccionados`}</h1>
-          <button type="button" onClick={() => setSelected(new Set(items.map(t => t.id)))} style={{ height: 44, border: 0, background: 'transparent', color: C.accentText, font: `800 15px ${FONT}`, padding: '0 6px', cursor: 'pointer' }}>Todos</button>
+          <h1 style={{ flex: 1, margin: 0, fontSize: 22, fontWeight: 600 }}>{selected.size === 1 ? '1 seleccionado' : `${selected.size} seleccionados`}</h1>
+          <button type="button" onClick={() => setSelected(new Set(items.map(t => t.id)))} style={{ height: 44, border: 0, background: 'transparent', color: C.accentText, font: `600 15px ${FONT}`, padding: '0 8px', cursor: 'pointer' }}>Todos</button>
         </header>
       )}
         <div style={selected ? { visibility: 'hidden' } : undefined} aria-hidden={selected ? true : undefined}>
@@ -302,7 +302,7 @@ export default function Movimientos() {
       </div>
         <div style={selected ? { opacity: 0.35, pointerEvents: 'none', transition: 'opacity .15s' } : { transition: 'opacity .15s' }} aria-hidden={selected ? true : undefined}>
           <div style={{ margin: '14px 16px 0', display: 'flex', gap: 8 }}>
-            <SearchBox value={search} onChange={setSearch} placeholder="Buscar por nombre, nota o importe" />
+            <SearchBox value={search} onChange={setSearch} placeholder="Buscar" />
             {!ultra && <RoundBtn icon="filter" label="Filtros" onClick={() => setSheet('filters')}
               {...(filters.categoryIds.length || filters.min || filters.max ? { bg: C.soft, color: C.accentText } : {})} />}
           </div>
@@ -356,7 +356,7 @@ export default function Movimientos() {
 
 function BarBtn({ icon, color = C.text, onClick, disabled, children }: { icon: AnyIcon; color?: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', color, opacity: disabled ? 0.4 : 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '8px 0', font: `700 11px ${FONT}`, cursor: disabled ? 'default' : 'pointer' }}>
+    <button type="button" onClick={onClick} disabled={disabled} style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', color, opacity: disabled ? 0.4 : 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '8px 0', font: `500 11px ${FONT}`, cursor: disabled ? 'default' : 'pointer' }}>
       <Icon name={icon} size={22} />{children}
     </button>
   )
@@ -389,15 +389,15 @@ function RowInner({ tx, leadNode }: { tx: Transaction; leadNode?: ReactNode }) {
     <>
       {leadNode ?? lead(tx)}
       <span style={{ minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{txTitle(tx)}</span>
-        <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 600 }}><TxSub tx={tx} /></span>
+        <span style={{ display: 'block', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{txTitle(tx)}</span>
+        <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 400 }}><TxSub tx={tx} /></span>
       </span>
-      <span style={{ fontWeight: 700, textAlign: 'right', whiteSpace: 'nowrap' }}><Amount value={txNet(tx)} /></span>
+      <span style={{ textAlign: 'right', whiteSpace: 'nowrap' }}><Amount value={txNet(tx)} style={{ fontWeight: 600 }} /></span>
     </>
   )
 }
 
-const ROW_GRID: CSSProperties = { display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '9px 0', color: C.text }
+const ROW_GRID: CSSProperties = { display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '8px 0', color: C.text }
 
 const canConfirm = (tx: Transaction) => needsReview(tx) && tx.category_id != null
 
@@ -406,7 +406,7 @@ const NO_SELECT = { userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCal
 function MovRow({ tx, hint, first, last, selecting, selected, onToggle, onLongPress, onCategory, onDelete, onConfirm }: {
   tx: Transaction; hint?: boolean; first: boolean; last: boolean; selecting: boolean; selected: boolean; onToggle: () => void; onLongPress: () => void; onCategory: () => void; onDelete: () => void; onConfirm: () => void
 }) {
-  const pad = { paddingTop: first ? 13 : 9, paddingBottom: last ? 13 : 9 }
+  const pad = { paddingTop: first ? 12 : 8, paddingBottom: last ? 12 : 8 }
   if (selecting) {
     const check = <span style={{ width: 40, height: 40, borderRadius: '50%', background: C.accent, color: C.white, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon name="check-mark" size={18} /></span>
     return (
@@ -486,13 +486,13 @@ function Swipe({ children, hint, onCategory, onDelete, onLongPress, onConfirm }:
     if (x !== 0) { e.preventDefault(); e.stopPropagation(); setX(0) }
   }
   const act = (fn: () => void) => () => { setX(0); fn() }
-  const btn: CSSProperties = { width: 76, border: 0, font: `800 12px ${FONT}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, cursor: 'pointer' }
+  const btn: CSSProperties = { width: 76, border: 0, font: `600 12px ${FONT}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, cursor: 'pointer' }
 
   return (
     <div style={{ position: 'relative', margin: '0 -16px', overflow: 'hidden' }}>
       {x > 0 && (
-        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 22, background: x >= CONFIRM_AT ? C.accent : 'var(--c-262734)', color: x >= CONFIRM_AT ? C.white : C.accentText, font: `800 13px ${FONT}`, transition: 'background .15s, color .15s' }}>
-          <span style={{ display: 'flex', transform: `scale(${x >= CONFIRM_AT ? 1.15 : 1})`, transition: 'transform .15s' }}><Icon name="check-mark" size={20} /></span>
+        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 22, background: x >= CONFIRM_AT ? C.accent : 'var(--c-262734)', color: x >= CONFIRM_AT ? C.white : C.accentText, font: `600 13px ${FONT}`, transition: 'background .15s, color .15s' }}>
+          <span style={{ display: 'flex' }}><Icon name="check-mark" size={20} /></span>
           Correcta
         </div>
       )}
@@ -516,11 +516,11 @@ function PCRow({ tx, onOpen, onCategory, onConfirm }: { tx: Transaction; onOpen:
   const [hover, setHover] = useState(false)
   const t = catTone(tx.category?.name, tx.category?.type)
   const c = tx.is_internal_transfer ? { bg: 'var(--c-262734)', fg: 'var(--c-c9ccd8)' } : toneColors(t)
-  const td: CSSProperties = { padding: '11px 16px' }
+  const td: CSSProperties = { padding: '12px 16px' }
   return (
     <tr onClick={onOpen} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{ borderTop: '1px solid var(--c-2a2b38)', cursor: 'pointer', background: hover ? C.field : undefined }}>
-      <td style={{ ...td, color: C.muted, fontWeight: 600, whiteSpace: 'nowrap' }}>{shortDate(tx.date)}</td>
-      <td style={{ ...td, fontWeight: 700 }}>
+      <td style={{ ...td, color: C.muted, fontWeight: 400, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{shortDate(tx.date)}</td>
+      <td style={{ ...td, fontWeight: 500 }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {canConfirm(tx) ? (
             <button type="button" aria-label="Nuevo: marcar la categoría como correcta" title="Nuevo · pulsa para marcar la categoría como correcta"
@@ -534,15 +534,15 @@ function PCRow({ tx, onOpen, onCategory, onConfirm }: { tx: Transaction; onOpen:
         </span>
       </td>
       <td style={td}>
-        <button type="button" onClick={e => { e.stopPropagation(); onCategory() }} style={{ display: 'flex', alignItems: 'center', gap: 10, border: 0, background: 'transparent', padding: 0, color: C.text, font: `700 14px ${FONT}`, cursor: 'pointer' }}>
+        <button type="button" onClick={e => { e.stopPropagation(); onCategory() }} style={{ display: 'flex', alignItems: 'center', gap: 10, border: 0, background: 'transparent', padding: 0, color: C.text, font: `500 14px ${FONT}`, cursor: 'pointer' }}>
           <span aria-hidden="true" style={{ width: 28, height: 28, borderRadius: 14, background: c.bg, color: c.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>{tx.is_internal_transfer ? <Icon name="swap" size={13} /> : <CatGlyph name={tx.category?.name} tone={t} size={13} />}</span>
           <span style={{ color: tx.category || tx.is_internal_transfer ? C.text : C.muted }}>{tx.is_internal_transfer ? 'Traspaso' : tx.category?.name ?? 'Sin categoría'}</span>
         </button>
       </td>
-      <td style={{ ...td, fontWeight: 600 }}>
+      <td style={{ ...td, fontWeight: 400 }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><BankLogo source={tx.source} size={22} radius={7} />{accountName(tx.source)}</span>
       </td>
-      <td style={{ ...td, textAlign: 'right', whiteSpace: 'nowrap', fontWeight: 700 }}><Amount value={txNet(tx)} /></td>
+      <td style={{ ...td, textAlign: 'right', whiteSpace: 'nowrap' }}><Amount value={txNet(tx)} style={{ fontWeight: 600 }} /></td>
     </tr>
   )
 }
@@ -562,7 +562,7 @@ function GroupedView({ mode, sections, params, today, pc, onSeeAll }: {
         const sp: Params = s.kind === 'all' ? params : { ...params, type_group: s.kind }
         return (
           <div key={s.kind}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', margin: pc ? '18px 6px 8px' : '18px 22px 8px', fontSize: 13, color: mode === 'merchant' ? C.muted : C.text, fontWeight: 800 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', margin: pc ? '20px 4px 8px' : '20px 22px 8px', fontSize: 13, color: mode === 'merchant' ? C.muted : C.text, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
               <span>{name}{noun && ` · ${s.groups.length} ${noun}`}</span>
               <span>{money(s.total, { sign: true })}</span>
             </div>
@@ -586,13 +586,13 @@ function GroupedView({ mode, sections, params, today, pc, onSeeAll }: {
 function MerchantGroup({ g }: { g: SectionGroup }) {
   const money = useMoney()
   return (
-    <Link to={`/comercio/${encodeURIComponent(g.label)}`} style={{ display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) auto 18px', gap: 12, alignItems: 'center', padding: '10px 0', color: C.text }}>
+    <Link to={`/comercio/${encodeURIComponent(g.label)}`} style={{ display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) auto 18px', gap: 12, alignItems: 'center', padding: '12px 0', color: C.text }}>
       <MerchantTile name={g.label} merchant={g.merchant} category={g.category_name} />
       <span style={{ minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.label}</span>
-        <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 600 }}>{countLabel(g.count)}</span>
+        <span style={{ display: 'block', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.label}</span>
+        <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 400 }}>{countLabel(g.count)}</span>
       </span>
-      <span style={{ fontWeight: 800, textAlign: 'right', whiteSpace: 'nowrap', color: g.net > 0 ? C.green : C.text }}>{money(g.net, { sign: true })}</span>
+      <span style={{ fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: g.net > 0 ? C.green : C.text }}>{money(g.net, { sign: true })}</span>
       <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={18} /></span>
     </Link>
   )
@@ -610,13 +610,13 @@ function ExpandGroup({ mode, g, max, params, today, onSeeAll }: { mode: 'categor
   const ratio = max > 0 ? Math.abs(g.net) / max : 0
   return (
     <div>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)} style={{ width: '100%', border: 0, background: 'transparent', font: 'inherit', textAlign: 'left', cursor: 'pointer', display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) auto 18px', gap: 12, alignItems: 'center', padding: '10px 0 6px', color: C.text }}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)} style={{ width: '100%', border: 0, background: 'transparent', font: 'inherit', textAlign: 'left', cursor: 'pointer', display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) auto 18px', gap: 12, alignItems: 'center', padding: '12px 0 8px', color: C.text }}>
         {mode === 'category' ? <CatTile name={g.label} /> : <BankLogo source={g.key} />}
         <span style={{ minWidth: 0 }}>
-          <span style={{ display: 'block', fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.label}</span>
-          <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 600 }}>{countLabel(g.count)}</span>
+          <span style={{ display: 'block', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.label}</span>
+          <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 400 }}>{countLabel(g.count)}</span>
         </span>
-        <span style={{ fontWeight: 800, whiteSpace: 'nowrap', color: g.net > 0 ? C.green : C.text }}>{money(g.net, { sign: true })}</span>
+        <span style={{ fontWeight: 600, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: g.net > 0 ? C.green : C.text }}>{money(g.net, { sign: true })}</span>
         <span style={{ color: C.muted, display: 'flex' }}><Icon name={open ? 'chev-d' : 'chev-r'} size={18} /></span>
       </button>
       <div style={{ margin: '0 0 8px 52px', height: 6, borderRadius: 99, background: 'var(--track)', overflow: 'hidden' }}>
@@ -625,17 +625,17 @@ function ExpandGroup({ mode, g, max, params, today, onSeeAll }: { mode: 'categor
       {open && (
         <div>
           {(kids.data?.items ?? []).map(tx => (
-            <Link key={tx.id} to={`/transacciones/${tx.id}`} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '7px 0 7px 52px', color: C.text }}>
+            <Link key={tx.id} to={`/transacciones/${tx.id}`} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '8px 0 8px 52px', color: C.text }}>
               <span style={{ minWidth: 0 }}>
-                <span style={{ display: 'block', fontWeight: 700, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{txTitle(tx)}</span>
-                <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 600 }}>{shortDayLabel(tx.date, today)} · {accountName(tx.source)}</span>
+                <span style={{ display: 'block', fontWeight: 500, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{txTitle(tx)}</span>
+                <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 400 }}>{shortDayLabel(tx.date, today)} · {accountName(tx.source)}</span>
               </span>
-              <span style={{ fontSize: 14, whiteSpace: 'nowrap' }}><Amount value={txNet(tx)} /></span>
+              <span style={{ fontSize: 14, whiteSpace: 'nowrap' }}><Amount value={txNet(tx)} style={{ fontWeight: 500 }} /></span>
             </Link>
           ))}
-          {kids.isLoading && <div style={{ padding: '7px 0 7px 52px', color: C.muted, fontSize: 13, fontWeight: 600 }}>Cargando…</div>}
+          {kids.isLoading && <div style={{ padding: '8px 0 8px 52px', color: C.muted, fontSize: 13, fontWeight: 400 }}>Cargando…</div>}
           {g.count > 5 && (mode === 'account' || g.key !== 'none') && (
-            <button type="button" onClick={onSeeAll} style={{ display: 'block', border: 0, background: 'transparent', padding: '6px 0 10px 52px', color: C.accentText, font: `800 14px ${FONT}`, cursor: 'pointer' }}>Ver los {g.count}</button>
+            <button type="button" onClick={onSeeAll} style={{ display: 'block', border: 0, background: 'transparent', padding: '4px 0 12px 52px', color: C.accentText, font: `600 14px ${FONT}`, cursor: 'pointer' }}>Ver los {g.count}</button>
           )}
         </div>
       )}
@@ -648,24 +648,24 @@ function ExpandGroup({ mode, g, max, params, today, onSeeAll }: { mode: 'categor
 function SheetLabel({ children, extra }: { children: ReactNode; extra?: ReactNode }) {
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, margin: '0 2px 10px' }}>
-      <p style={{ margin: 0, fontSize: 15, fontWeight: 800, color: C.text }}>{children}</p>
+      <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: C.text }}>{children}</p>
       {extra}
     </div>
   )
 }
 const inSheet = (active: boolean): CSSProperties | undefined => (active ? undefined : { background: C.field, boxShadow: 'none' })
 const Wrap = ({ children }: { children: ReactNode }) => <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{children}</div>
-const FGroup = ({ children }: { children: ReactNode }) => <section style={{ padding: '18px 0', borderTop: '1px solid var(--c-2a2b38)', minWidth: 0 }}>{children}</section>
+const FGroup = ({ children }: { children: ReactNode }) => <section style={{ padding: '16px 0', borderTop: '1px solid var(--c-2a2b38)', minWidth: 0 }}>{children}</section>
 const Count = ({ n, onClear }: { n: number; onClear: () => void }) => n ? (
-  <button type="button" onClick={onClear} style={{ border: 0, background: 'transparent', padding: 0, color: C.accentText, font: `700 13px ${FONT}`, cursor: 'pointer' }}>Quitar {n}</button>
+  <button type="button" onClick={onClear} style={{ border: 0, background: 'transparent', padding: 0, color: C.accentText, font: `500 13px ${FONT}`, cursor: 'pointer' }}>Quitar {n}</button>
 ) : null
 
 /** Botón de selección múltiple en rejilla: icono, nombre recortado y marca. */
 function PickTile({ on, lead, label, onClick }: { on: boolean; lead: ReactNode; label: string; onClick: () => void }) {
   return (
     <button type="button" aria-pressed={on} onClick={onClick} title={label} style={{
-      minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px 8px 8px', borderRadius: 16, border: 0, cursor: 'pointer',
-      background: on ? C.soft : C.field, color: C.text, font: `700 14px ${FONT}`, textAlign: 'left',
+      minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px 8px 8px', borderRadius: 16, border: 0, cursor: 'pointer',
+      background: on ? C.soft : C.field, color: C.text, font: `500 14px ${FONT}`, textAlign: 'left',
       boxShadow: on ? `inset 0 0 0 2px ${C.accent}` : 'none',
     }}>
       {lead}
@@ -703,12 +703,12 @@ function FiltersSheet({ open, onClose, value, onApply, search, categories, accou
 
   return (
     <Sheet open={open} onClose={onClose} title="Filtros">
-      <div style={{ paddingBottom: 18 }}>
+      <div style={{ paddingBottom: 16 }}>
         <div role="radiogroup" aria-label="Tipo" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', background: 'var(--c-15161c)', padding: 3, borderRadius: 14 }}>
           {kinds.map(([k, l]) => {
             const on = d.kind === k
             return (
-              <button key={l} type="button" role="radio" aria-checked={on} onClick={() => set({ kind: k, categoryIds: [] })} style={{ minWidth: 0, height: 38, border: 0, borderRadius: 11, background: on ? C.card : 'transparent', color: on ? C.text : C.muted, font: `${on ? 800 : 700} 13px ${FONT}`, cursor: 'pointer', boxShadow: on ? '0 1px 3px rgba(0,0,0,0.12)' : undefined, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '0 4px' }}>{l}</button>
+              <button key={l} type="button" role="radio" aria-checked={on} onClick={() => set({ kind: k, categoryIds: [] })} style={{ minWidth: 0, height: 38, border: 0, borderRadius: 11, background: on ? C.card : 'transparent', color: on ? C.text : C.muted, font: `${on ? 600 : 500} 13px ${FONT}`, cursor: 'pointer', boxShadow: on ? '0 1px 3px rgba(0,0,0,0.12)' : undefined, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '0 4px' }}>{l}</button>
             )
           })}
         </div>
@@ -729,10 +729,10 @@ function FiltersSheet({ open, onClose, value, onApply, search, categories, accou
               return (
                 <button key={m} type="button" role="radio" aria-checked={on} aria-label={`${monthName(m)} ${m.slice(0, 4)}`} onClick={() => set({ period: m })} style={{
                   minWidth: 0, height: 44, border: 0, borderRadius: 12, cursor: 'pointer', background: on ? C.accent : 'transparent', color: on ? C.white : C.text,
-                  font: `700 13px ${FONT}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.15,
+                  font: `500 13px ${FONT}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.15,
                 }}>
                   <span>{monthName(m).slice(0, 3)}</span>
-                  {m.slice(0, 4) !== yr && <span style={{ fontSize: 10, fontWeight: 700, opacity: 0.7 }}>{m.slice(0, 4)}</span>}
+                  {m.slice(0, 4) !== yr && <span style={{ fontSize: 10, fontWeight: 400, opacity: 0.7 }}>{m.slice(0, 4)}</span>}
                 </button>
               )
             })}
@@ -764,7 +764,7 @@ function FiltersSheet({ open, onClose, value, onApply, search, categories, accou
             })}
           </div>
           {cats.length > CAT_PREVIEW && (
-            <button type="button" aria-expanded={allCats} onClick={() => setAllCats(a => !a)} style={{ marginTop: 10, width: '100%', height: 40, border: 0, borderRadius: 14, background: 'transparent', color: C.accentText, font: `700 14px ${FONT}`, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            <button type="button" aria-expanded={allCats} onClick={() => setAllCats(a => !a)} style={{ marginTop: 10, width: '100%', height: 40, border: 0, borderRadius: 14, background: 'transparent', color: C.accentText, font: `500 14px ${FONT}`, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
               {allCats ? 'Ver menos' : `Ver todas (${cats.length})`}
               <span style={{ display: 'flex', transform: allCats ? 'rotate(180deg)' : undefined }}><Icon name="chev-d" size={14} /></span>
             </button>
@@ -775,8 +775,8 @@ function FiltersSheet({ open, onClose, value, onApply, search, categories, accou
       <FGroup>
         <SheetLabel>Importe</SheetLabel>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
-          <Field label="Desde" id="f-min" placeholder="0,00" inputMode="decimal" value={d.min} onChange={e => set({ min: e.target.value })} style={{ margin: 0 }} trail={<span style={{ color: C.muted, fontWeight: 700 }}>{cur()}</span>} />
-          <Field label="Hasta" id="f-max" placeholder="Sin límite" inputMode="decimal" value={d.max} onChange={e => set({ max: e.target.value })} style={{ margin: 0 }} trail={<span style={{ color: C.muted, fontWeight: 700 }}>{cur()}</span>} />
+          <Field label="Desde" id="f-min" placeholder="0,00" inputMode="decimal" value={d.min} onChange={e => set({ min: e.target.value })} style={{ margin: 0 }} trail={<span style={{ color: C.muted, fontWeight: 500 }}>{cur()}</span>} />
+          <Field label="Hasta" id="f-max" placeholder="Sin límite" inputMode="decimal" value={d.max} onChange={e => set({ max: e.target.value })} style={{ margin: 0 }} trail={<span style={{ color: C.muted, fontWeight: 500 }}>{cur()}</span>} />
         </div>
       </FGroup>
 
@@ -802,20 +802,20 @@ function GroupSheet({ open, onClose, mode, split, hideTransfers, onApply }: {
       {GROUP_OPTIONS.map(o => {
         const on = m === o.id
         return (
-          <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => setM(o.id)} style={{ width: '100%', border: 0, background: 'transparent', font: 'inherit', color: C.text, textAlign: 'left', cursor: 'pointer', display: 'grid', gridTemplateColumns: '40px 1fr auto', gap: 12, alignItems: 'center', padding: '9px 0' }}>
-            <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 14, background: on ? C.soft : C.field, color: on ? C.accentText : C.muted, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name={o.icon} size={19} /></span>
-            <span style={{ fontWeight: 700 }}>{GROUP_LABEL[o.id]}</span>
+          <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => setM(o.id)} style={{ width: '100%', border: 0, background: 'transparent', font: 'inherit', color: C.text, textAlign: 'left', cursor: 'pointer', display: 'grid', gridTemplateColumns: '40px 1fr auto', gap: 12, alignItems: 'center', padding: '8px 0' }}>
+            <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 12, background: on ? C.soft : C.field, color: on ? C.accentText : C.muted, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name={o.icon} size={19} /></span>
+            <span style={{ fontWeight: 500 }}>{GROUP_LABEL[o.id]}</span>
             <span aria-hidden="true" style={{ width: 24, height: 24, borderRadius: '50%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', ...(on ? { background: C.accent, color: C.white } : { boxShadow: 'inset 0 0 0 2px var(--track)' }) }}>{on && <Icon name="check-mark" size={14} />}</span>
           </button>
         )
       })}
       <Divider margin="8px 0" />
       <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center', gap: 12, padding: '8px 0' }}>
-        <span style={{ fontWeight: 700 }}>Separar ingresos y gastos</span>
+        <span style={{ fontWeight: 500 }}>Separar ingresos y gastos</span>
         <Switch on={s} onChange={setS} label="Separar ingresos y gastos" />
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center', gap: 12, padding: '8px 0 18px' }}>
-        <span style={{ fontWeight: 700 }}>Ocultar traspasos</span>
+        <span style={{ fontWeight: 500 }}>Ocultar traspasos</span>
         <Switch on={h} onChange={setH} label="Ocultar traspasos" />
       </div>
       <Btn onClick={() => onApply(m, s, h)}>Aplicar</Btn>
@@ -897,7 +897,7 @@ export function CatSheet({ txs, categories, onClose, onDone }: { txs: Transactio
 
   const sw = (label: string, on: boolean, set: (v: boolean) => void) => (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center', gap: 12, padding: '8px 0' }}>
-      <span style={{ fontWeight: 700 }}>{label}</span>
+      <span style={{ fontWeight: 500 }}>{label}</span>
       <Switch on={on} onChange={set} label={label} />
     </div>
   )
@@ -906,8 +906,8 @@ export function CatSheet({ txs, categories, onClose, onDone }: { txs: Transactio
     <Sheet open={!!txs} onClose={onClose} title="Categoría">
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '-4px 0 12px' }}>
         {one ? txLead(one, 36) : <IconTile icon="tag" size={36} radius={18} bg={C.field} color={C.muted} />}
-        <span style={{ flex: 1, fontWeight: 700, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{one ? txTitle(one) : countLabel(txs?.length ?? 0)}</span>
-        <span style={{ fontWeight: 800 }}>{money(sum, { sign: true, euro: true })}</span>
+        <span style={{ flex: 1, fontWeight: 500, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{one ? txTitle(one) : countLabel(txs?.length ?? 0)}</span>
+        <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{money(sum, { sign: true, euro: true })}</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px 6px' }}>
         {list.map(c => {
@@ -915,14 +915,14 @@ export function CatSheet({ txs, categories, onClose, onDone }: { txs: Transactio
           const col = toneColors(t)
           const on = c.id === sel
           return (
-            <button key={c.id} type="button" aria-pressed={on} onClick={() => setSel(c.id)} style={{ border: 0, background: 'transparent', color: C.text, padding: '6px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, font: `${on ? 800 : 700} 12px ${FONT}`, cursor: 'pointer', minWidth: 0 }}>
+            <button key={c.id} type="button" aria-pressed={on} onClick={() => setSel(c.id)} style={{ border: 0, background: 'transparent', color: C.text, padding: '6px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, font: `${on ? 600 : 500} 12px ${FONT}`, cursor: 'pointer', minWidth: 0 }}>
               <span aria-hidden="true" style={{ width: 48, height: 48, borderRadius: 24, background: col.bg, color: col.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', boxShadow: on ? `0 0 0 2px var(--c-1f2029), 0 0 0 4px var(--c-5b52f0)` : undefined }}><CatGlyph name={c.name} tone={t} size={23} /></span>
               <span style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
-              {c.id === current && <span style={{ fontSize: 10, color: C.muted, fontWeight: 800, marginTop: -4 }}>Ahora</span>}
+              {c.id === current && <span style={{ fontSize: 10, color: C.muted, fontWeight: 500, marginTop: -4 }}>Ahora</span>}
             </button>
           )
         })}
-        <Link to="/ajustes/categorias" onClick={onClose} style={{ color: C.accentText, padding: '6px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, font: `800 12px ${FONT}` }}>
+        <Link to="/ajustes/categorias" onClick={onClose} style={{ color: C.accentText, padding: '6px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, font: `600 12px ${FONT}` }}>
           <span style={{ width: 48, height: 48, borderRadius: '50%', boxShadow: 'inset 0 0 0 2px var(--track)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={20} /></span>
           Nueva
         </Link>
