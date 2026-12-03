@@ -19,6 +19,7 @@ import Detalle from '@/screens/Detalle'
 import EditarGasto from '@/screens/EditarGasto'
 import Dividir from '@/screens/Dividir'
 import Importar from '@/screens/Importar'
+import Wrapped from '@/screens/Wrapped'
 import Ajustes from '@/screens/Ajustes'
 import Admin, { Usuario, Usuarios } from '@/screens/Admin'
 import { Actividad, Avisos, Copias } from '@/screens/AdminServidor'
@@ -141,6 +142,7 @@ function AuthedRoutes() {
 
       <Route path="/plan" element={<L><Plan /></L>} />
       <Route path="/cierre" element={<L bare><Cierre /></L>} />
+      <Route path="/resumen" element={<L bare><Wrapped /></L>} />
       <Route path="/presupuestos" element={<L><Presupuestos /></L>} />
       <Route path="/recurrentes" element={<L><Recurrentes /></L>} />
       <Route path="/compartidos" element={<L><Compartidos /></L>} />

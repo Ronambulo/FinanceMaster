@@ -17,3 +17,4 @@ curl_cffi>=0.7.0
 playwright>=1.40.0
 openpyxl>=3.1.0
 webauthn==2.7.1
+pillow>=10.0.0

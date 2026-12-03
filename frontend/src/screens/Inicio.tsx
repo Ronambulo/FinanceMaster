@@ -21,7 +21,7 @@ import { cycleEstimatedEnd } from '@/lib/cycles'
 import { accountName, txNet, txTitle } from '@/lib/movements'
 import type { HomeCard } from '@/lib/preferences'
 import { Available } from './Cuentas'
-import { cardBox, CustomizeHome, CustomizeLink, InsightsCard, PendingCard } from './InicioCards'
+import { cardBox, CustomizeHome, CustomizeLink, InsightsCard, PendingCard, WrappedBanner } from './InicioCards'
 
 const card = { background: C.card, boxShadow: 'var(--sh-card)' } as const
 
@@ -429,7 +429,7 @@ export default function Inicio() {
               {d.features.accounts && <Skeleton h={190} r={22} />}
               <Skeleton h={260} r={22} />
             </>
-          ) : <HomeCards pc d={d} />}
+          ) : <><WrappedBanner pc start={d.range.date_from} /><HomeCards pc d={d} /></>}
         </div>
         <CustomizeLink onClick={() => setCustom(true)}>Personalizar Inicio</CustomizeLink>
         {customize}
@@ -457,6 +457,7 @@ export default function Inicio() {
         </>
       ) : (
         <>
+          <WrappedBanner start={d.range.date_from} />
           <HomeCards d={d} />
           <CustomizeLink onClick={() => setCustom(true)}>Personalizar Inicio</CustomizeLink>
         </>
