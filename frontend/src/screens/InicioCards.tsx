@@ -14,7 +14,7 @@ import { CardHead, MerchantTile } from '@/ui/tx'
 const card = { background: C.card, boxShadow: 'var(--sh-card)' } as const
 export const cardBox = (pc?: boolean): CSSProperties => pc
   ? { ...card, borderRadius: 22, padding: '20px 24px' }
-  : { ...card, margin: '12px 16px 0', borderRadius: 24, padding: '16px 18px' }
+  : { ...card, margin: '12px 16px 0', borderRadius: 24, padding: '16px 20px' }
 
 /** Recurrentes que deberían cobrarse en el periodo y aún no han llegado. */
 export function PendingCard({ pc, start, end }: { pc?: boolean; start: string; end: string }) {
@@ -28,20 +28,20 @@ export function PendingCard({ pc, start, end }: { pc?: boolean; start: string; e
     <section style={cardBox(pc)}>
       <Link to="/recurrentes" style={{ display: 'block', color: C.text }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Por cobrar {w.this}</h2>
-          <span style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>{money(-total, { sign: true })}</span>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>Por cobrar {w.this}</h2>
+          <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{money(-total, { sign: true })}</span>
         </div>
         {list.slice(0, 3).map(g => (
-          <div key={g.group_id} style={{ display: 'grid', gridTemplateColumns: '32px minmax(0, 1fr) auto', gap: 10, alignItems: 'center', padding: '8px 0 0' }}>
+          <div key={g.group_id} style={{ display: 'grid', gridTemplateColumns: '32px minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '8px 0 0' }}>
             <MerchantTile name={g.display_name} merchant={g.merchant} category={g.category_name} type="expense" size={32} />
             <span style={{ minWidth: 0 }}>
-              <span style={{ display: 'block', fontWeight: 700, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.display_name}</span>
-              {g.next_expected_date && <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 600 }}>{weekdayDay(g.next_expected_date)}</span>}
+              <span style={{ display: 'block', fontWeight: 500, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{g.display_name}</span>
+              {g.next_expected_date && <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 400, fontVariantNumeric: 'tabular-nums' }}>{weekdayDay(g.next_expected_date)}</span>}
             </span>
-            <span style={{ fontWeight: 700, fontSize: 14, whiteSpace: 'nowrap' }}>{money(-Math.abs(g.avg_amount))}</span>
+            <span style={{ fontWeight: 600, fontSize: 14, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{money(-Math.abs(g.avg_amount))}</span>
           </div>
         ))}
-        {list.length > 3 && <p style={{ margin: '8px 0 0', fontSize: 13, color: C.accentText, fontWeight: 800 }}>{`Y ${list.length - 3} más`}</p>}
+        {list.length > 3 && <p style={{ margin: '8px 0 0', fontSize: 13, color: C.accentText, fontWeight: 500 }}>{`Y ${list.length - 3} más`}</p>}
       </Link>
     </section>
   )
@@ -50,7 +50,7 @@ export function PendingCard({ pc, start, end }: { pc?: boolean; start: string; e
 const SEVERITY: Record<string, { icon: AnyIcon; color: string }> = {
   warning: { icon: 'feedback-warning', color: C.red },
   positive: { icon: 'feedback-success', color: C.green },
-  info: { icon: 'sparkle', color: C.accentText },
+  info: { icon: 'notification-bell', color: C.accentText },
 }
 
 /** Avisos calculados por el servidor (gasto inusual, rachas, etc.). */
@@ -71,11 +71,11 @@ export function InsightsCard({ pc }: { pc?: boolean }) {
         return (
           <div key={i.id}>
             {n > 0 && <Divider margin="0" />}
-            <div style={{ display: 'grid', gridTemplateColumns: '24px minmax(0, 1fr) 32px', gap: 10, alignItems: 'start', padding: '10px 0 4px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '24px minmax(0, 1fr) 32px', gap: 12, alignItems: 'start', padding: '10px 0 4px' }}>
               <span style={{ color: s.color, display: 'flex', paddingTop: 1 }}><Icon name={s.icon} size={20} /></span>
               <span style={{ minWidth: 0 }}>
-                <span style={{ display: 'block', fontWeight: 800, fontSize: 14 }}>{i.title}</span>
-                <span style={{ display: 'block', fontSize: 13, color: C.muted, fontWeight: 600, marginTop: 2 }}>{i.message}</span>
+                <span style={{ display: 'block', fontWeight: 600, fontSize: 14 }}>{i.title}</span>
+                <span style={{ display: 'block', fontSize: 13, color: C.muted, fontWeight: 400, marginTop: 2 }}>{i.message}</span>
               </span>
               <button type="button" aria-label={`Ocultar ${i.title}`} onClick={() => read(i)} style={{ width: 32, height: 32, border: 0, borderRadius: 10, background: 'transparent', color: C.muted, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Icon name="close" size={15} /></button>
             </div>
@@ -146,9 +146,9 @@ export function CustomizeHome({ open, onClose, available }: { open: boolean; onC
           const isDrag = dragging?.id === id
           return (
             <div key={id} data-row style={{
-              display: 'grid', gridTemplateColumns: '32px minmax(0, 1fr) auto', gap: 10, alignItems: 'center', padding: '8px 0',
+              display: 'grid', gridTemplateColumns: '32px minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '8px 0',
               borderTop: i ? '1px solid var(--c-2a2b38)' : undefined, background: C.pop, position: 'relative', zIndex: isDrag ? 2 : undefined,
-              transform: isDrag ? `translateY(${dragging.dy}px)` : undefined, boxShadow: isDrag ? 'var(--sh-card)' : undefined, borderRadius: isDrag ? 14 : undefined,
+              transform: isDrag ? `translateY(${dragging.dy}px)` : undefined, boxShadow: isDrag ? 'var(--sh-card)' : undefined, borderRadius: isDrag ? 12 : undefined,
             }}>
               <span role="button" aria-label={`Mover ${HOME_CARDS[id]}`} tabIndex={0}
                 onPointerDown={down(id)} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
@@ -160,20 +160,20 @@ export function CustomizeHome({ open, onClose, available }: { open: boolean; onC
                   const next = order.filter(x => x !== id); next.splice(j, 0, id); setOrder(next); persist(next, on)
                 }}
                 style={{ width: 32, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', color: C.muted, cursor: 'grab', touchAction: 'none' }}><Icon name="grip" size={18} /></span>
-              <span style={{ fontWeight: 700, color: on.has(id) ? C.text : C.muted }}>{HOME_CARDS[id]}</span>
+              <span style={{ fontWeight: 500, color: on.has(id) ? C.text : C.muted }}>{HOME_CARDS[id]}</span>
               <Switch label={HOME_CARDS[id]} on={on.has(id)} onChange={v => toggle(id, v)} />
             </div>
           )
         })}
       </div>
-      <div style={{ paddingTop: 14 }}><Btn onClick={onClose}>Listo</Btn></div>
+      <div style={{ paddingTop: 16 }}><Btn onClick={onClose}>Listo</Btn></div>
     </Sheet>
   )
 }
 
 export function CustomizeLink({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, margin: '18px auto 0', height: 40, padding: '0 14px 0 10px', border: 0, background: 'transparent', color: C.muted, font: "700 14px 'Manrope', sans-serif", cursor: 'pointer' }}>
+    <button type="button" onClick={onClick} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, margin: '16px auto 0', height: 40, padding: '0 14px 0 10px', border: 0, background: 'transparent', color: C.muted, font: "500 14px 'Manrope', sans-serif", cursor: 'pointer' }}>
       <Icon name="sliders" size={16} />{children}
     </button>
   )
@@ -186,10 +186,10 @@ export function WrappedBanner({ pc, start }: { pc?: boolean; start: string }) {
   if (!start || isNaN(days) || days < 0 || days > 7) return null
   const month = new Date(begin.getTime() - 15 * 86400000).toLocaleDateString('es-ES', { month: 'long' })
   return (
-    <Link to="/resumen" style={{ ...cardBox(pc), ...(pc ? { gridColumn: '1 / -1' } : {}), display: 'flex', alignItems: 'center', gap: 14, color: '#fff',
-      background: 'linear-gradient(120deg, #5b4ff0 0%, #9b5cf6 50%, #e0457b 100%)', boxShadow: 'none' }}>
-      <span style={{ width: 44, height: 44, borderRadius: 14, background: 'rgba(255,255,255,.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon name="sparkle" size={22} /></span>
-      <span style={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: 17 }}>Tu {month} en resumen</span>
+    <Link to="/resumen" style={{ ...cardBox(pc), ...(pc ? { gridColumn: '1 / -1' } : {}), display: 'flex', alignItems: 'center', gap: 12, color: C.white,
+      background: C.accent, boxShadow: 'none' }}>
+      <span style={{ width: 44, height: 44, borderRadius: 12, background: 'rgba(255,255,255,.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon name="calendar" size={22} /></span>
+      <span style={{ flex: 1, minWidth: 0, fontWeight: 600, fontSize: 17 }}>Tu {month} en resumen</span>
       <span style={{ display: 'flex' }}><Icon name="chev-r" size={20} /></span>
     </Link>
   )

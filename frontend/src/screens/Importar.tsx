@@ -87,21 +87,21 @@ function Pick({ onReady }: { onReady: (r: Review) => void }) {
     <div style={pc ? { maxWidth: 640 } : { paddingBottom: 40 }}>
       <header style={{ padding: pc ? 0 : '18px 16px 0', display: 'flex', alignItems: 'center', gap: 12 }}>
         <BackBtn />
-        <div style={{ flex: 1, minWidth: 0 }}><h1 style={{ margin: 0, fontSize: pc ? 28 : 22, fontWeight: 800, letterSpacing: '-0.02em' }}>Importar</h1></div>
+        <div style={{ flex: 1, minWidth: 0 }}><h1 style={{ margin: 0, fontSize: pc ? 28 : 22, fontWeight: 600, letterSpacing: '-0.02em' }}>Importar</h1></div>
       </header>
       <input ref={input} type="file" accept=".csv,.txt,.xlsx,.xls,text/csv" hidden onChange={e => load(e.target.files?.[0])} />
       <div style={{ margin: `18px ${m}px 0` }}>
         <button type="button" disabled={busy} onClick={() => choose()}
-          style={{ width: '100%', border: '2px dashed var(--c-2a2b38)', borderRadius: 24, background: 'transparent', color: C.text, padding: '26px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, cursor: 'pointer', font: 'inherit' }}>
+          style={{ width: '100%', border: '2px dashed var(--c-2a2b38)', borderRadius: 24, background: 'transparent', color: C.text, padding: '28px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, cursor: 'pointer', font: 'inherit' }}>
           <span style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--avatar)', color: C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {busy ? <Spinner size={24} /> : <Icon name="file" size={26} />}
           </span>
-          <span style={{ fontWeight: 800, fontSize: 16 }}>{busy ? 'Leyendo archivo' : 'Elegir archivo'}</span>
-          <span style={{ fontSize: 13, color: C.muted, fontWeight: 600 }}>Detectamos el banco automáticamente</span>
+          <span style={{ fontWeight: 600, fontSize: 16 }}>{busy ? 'Leyendo archivo' : 'Elegir archivo'}</span>
+          <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>Detectamos el banco automáticamente</span>
         </button>
       </div>
 
-      <Label style={pc ? { margin: '22px 4px 8px' } : undefined}>O elige el origen</Label>
+      <Label style={pc ? { margin: '24px 4px 8px' } : undefined}>O elige el origen</Label>
       <Section style={pc ? { margin: 0 } : undefined}>
         {ORIGINS.map((o, i) => (
           <div key={o.format}>
@@ -113,15 +113,15 @@ function Pick({ onReady }: { onReady: (r: Review) => void }) {
 
       {(history.data?.length ?? 0) > 0 && (
         <>
-          <Label style={pc ? { margin: '22px 4px 8px' } : undefined}>Últimas importaciones</Label>
+          <Label style={pc ? { margin: '24px 4px 8px' } : undefined}>Últimas importaciones</Label>
           <Section pad="12px 16px" style={pc ? { margin: 0 } : undefined}>
             {history.data!.map((h, i) => (
               <div key={h.id}>
                 {i > 0 && <Divider margin="10px 0" />}
                 <Row pad="2px 0" title={h.filename ?? 'Archivo'} sub={`${agoLabel(h.created_at)} · ${h.imported === 1 ? '1 movimiento' : `${h.imported} movimientos`}`}
                   trail={h.errors > 0
-                    ? <span style={{ background: 'var(--c-3a2a14)', color: 'var(--c-ffc27a)', borderRadius: 99, padding: '3px 10px', fontSize: 12, fontWeight: 700 }}>{h.errors === 1 ? '1 error' : `${h.errors} errores`}</span>
-                    : <span style={{ background: 'var(--c-12301f)', color: 'var(--c-6fe0a5)', borderRadius: 99, padding: '3px 10px', fontSize: 12, fontWeight: 700 }}>Hecho</span>} />
+                    ? <span style={{ background: 'var(--c-3a2a14)', color: 'var(--c-ffc27a)', borderRadius: 99, padding: '4px 12px', fontSize: 12, fontWeight: 500 }}>{h.errors === 1 ? '1 error' : `${h.errors} errores`}</span>
+                    : <span style={{ background: 'var(--c-12301f)', color: 'var(--c-6fe0a5)', borderRadius: 99, padding: '4px 12px', fontSize: 12, fontWeight: 500 }}>Hecho</span>} />
               </div>
             ))}
           </Section>
@@ -173,9 +173,9 @@ function Revision({ file, format, preview, onBack }: Review & { onBack: () => vo
 
   const m = pc ? 0 : 16
   const stat = (n: number, label: string, color: string) => (
-    <div style={{ background: C.card, borderRadius: 16, padding: '10px 12px', boxShadow: 'var(--sh-card)' }}>
-      <span style={{ display: 'block', fontSize: 20, fontWeight: 800, color }}>{n}</span>
-      <span style={{ fontSize: 12, color: C.muted, fontWeight: 700 }}>{label}</span>
+    <div style={{ background: C.card, borderRadius: 16, padding: '12px 12px', boxShadow: 'var(--sh-card)' }}>
+      <span style={{ display: 'block', fontSize: 20, fontWeight: 600, color }}>{n}</span>
+      <span style={{ fontSize: 12, color: C.muted, fontWeight: 500 }}>{label}</span>
     </div>
   )
   const action = (
@@ -189,8 +189,8 @@ function Revision({ file, format, preview, onBack }: Review & { onBack: () => vo
       <header style={{ padding: pc ? 0 : '18px 16px 0', display: 'flex', alignItems: 'center', gap: 12 }}>
         <RoundBtn icon="chev-l" label="Volver" onClick={onBack} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{preview.bank_label ?? 'Archivo'} · {file.name}</p>
-          <h1 style={{ margin: 0, fontSize: pc ? 28 : 22, fontWeight: 800, letterSpacing: '-0.02em' }}>Revisar importación</h1>
+          <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{preview.bank_label ?? 'Archivo'} · {file.name}</p>
+          <h1 style={{ margin: 0, fontSize: pc ? 28 : 22, fontWeight: 600, letterSpacing: '-0.02em' }}>Revisar importación</h1>
         </div>
       </header>
       <div style={{ margin: `16px ${m}px 0`, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
@@ -199,7 +199,7 @@ function Revision({ file, format, preview, onBack }: Review & { onBack: () => vo
         {stat(uncategorized, 'Sin categoría', C.muted)}
       </div>
       {preview.errors.length > 0 && (
-        <div style={{ margin: `12px ${m}px 0`, padding: '12px 16px', borderRadius: 16, background: 'var(--c-3a2a14)', color: 'var(--c-ffc27a)', fontWeight: 700, display: 'flex', gap: 8, alignItems: 'center' }}>
+        <div style={{ margin: `12px ${m}px 0`, padding: '12px 16px', borderRadius: 16, background: 'var(--c-3a2a14)', color: 'var(--c-ffc27a)', fontWeight: 600, display: 'flex', gap: 8, alignItems: 'center' }}>
           <Icon name="feedback-warning" size={18} />
           {preview.errors.length === 1 ? '1 fila no se ha podido leer' : `${preview.errors.length} filas no se han podido leer`}
         </div>
@@ -213,7 +213,7 @@ function Revision({ file, format, preview, onBack }: Review & { onBack: () => vo
           return (
             <div key={r.key}>
               {i > 0 && <Divider margin="0" />}
-              <div style={{ display: 'grid', gridTemplateColumns: '22px 36px minmax(0,1fr) auto', gap: 10, alignItems: 'center', padding: '9px 0', opacity: on ? 1 : 0.55 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '22px 36px minmax(0,1fr) auto', gap: 12, alignItems: 'center', padding: '9px 0', opacity: on ? 1 : 0.55 }}>
                 <input type="checkbox" checked={on} disabled={r.status !== 'new'} onChange={() => toggle(r.key)} aria-label={`Importar ${name}`}
                   style={{ width: 20, height: 20, accentColor: 'var(--c-5b52f0)', margin: 0, cursor: r.status === 'new' ? 'pointer' : 'default' }} />
                 <button type="button" disabled={r.status !== 'new'} aria-label={`Categoría de ${name}: ${cat?.name ?? 'Sin categoría'}`} onClick={() => setPick(r)}
@@ -221,18 +221,18 @@ function Revision({ file, format, preview, onBack }: Review & { onBack: () => vo
                   <CatTile name={r.is_internal_transfer ? 'Traspaso' : cat?.name} type={cat?.type} size={36} icon={17} />
                 </button>
                 <span style={{ minWidth: 0 }}>
-                  <span style={{ display: 'block', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
-                  <span style={{ display: 'flex', gap: 6, marginTop: 3 }}>
-                    <span style={{ background: tag.bg, color: tag.fg, borderRadius: 99, padding: '3px 10px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>{tag.text}</span>
+                  <span style={{ display: 'block', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+                  <span style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+                    <span style={{ background: tag.bg, color: tag.fg, borderRadius: 99, padding: '4px 12px', fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap' }}>{tag.text}</span>
                   </span>
                 </span>
-                <span style={{ fontWeight: 700 }}>{money(r.amount, { sign: true })}</span>
+                <span style={{ fontWeight: 600 }}>{money(r.amount, { sign: true })}</span>
               </div>
             </div>
           )
         })}
         {rows.length > shown && (
-          <button type="button" onClick={() => setShown(s => s + PAGE)} style={{ width: '100%', height: 48, border: 0, background: 'transparent', color: C.accentText, font: `800 15px 'Manrope', sans-serif`, cursor: 'pointer' }}>
+          <button type="button" onClick={() => setShown(s => s + PAGE)} style={{ width: '100%', height: 48, border: 0, background: 'transparent', color: C.accentText, font: `600 15px 'Manrope', sans-serif`, cursor: 'pointer' }}>
             Ver {Math.min(PAGE, rows.length - shown)} más
           </button>
         )}

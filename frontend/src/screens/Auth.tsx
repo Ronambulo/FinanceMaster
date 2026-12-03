@@ -33,14 +33,14 @@ function Logo({ size = 48 }: { size?: number }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       <span aria-hidden="true" style={{ width: size, height: size, borderRadius: 16, background: C.accent, color: C.white, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="wallet" size={26} /></span>
-      <span style={{ fontSize: 20, fontWeight: 800, letterSpacing: '-0.02em' }}>FinanceMaster</span>
+      <span style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-0.02em' }}>FinanceMaster</span>
     </div>
   )
 }
 
 function ErrorText({ msg }: { msg: string | null }) {
   if (!msg) return null
-  return <p role="alert" style={{ margin: '0 4px 12px', fontSize: 13, fontWeight: 700, color: C.red }}>{msg}</p>
+  return <p role="alert" style={{ margin: '0 4px 12px', fontSize: 13, fontWeight: 500, color: C.red }}>{msg}</p>
 }
 
 function PasswordField({ id, label, value, onChange, placeholder, autoComplete }: { id: string; label: string; value: string; onChange: (v: string) => void; placeholder?: string; autoComplete: string }) {
@@ -99,16 +99,16 @@ export function Login() {
       <Field id="login-user" label="Usuario" icon="user" type="text" value={user} autoComplete="username" autoCapitalize="none" onChange={e => setUser(e.target.value)} />
       <PasswordField id="login-pass" label="Contraseña" value={pass} onChange={setPass} placeholder="••••••••" autoComplete="current-password" />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '4px 4px 24px' }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, color: C.muted }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, color: C.muted }}>
           <input type="checkbox" checked={remember} onChange={e => setRem(e.target.checked)} style={{ width: 18, height: 18, accentColor: 'var(--c-5b52f0)' }} />
           Recordarme
         </label>
-        <button type="button" onClick={() => setHint(h => !h)} style={{ border: 0, background: 'transparent', padding: 0, font: `700 14px 'Manrope', sans-serif`, color: C.accentText, cursor: 'pointer' }}>¿La olvidaste?</button>
+        <button type="button" onClick={() => setHint(h => !h)} style={{ border: 0, background: 'transparent', padding: 0, font: `500 14px 'Manrope', sans-serif`, color: C.accentText, cursor: 'pointer' }}>¿La olvidaste?</button>
       </div>
-      {hint && <p style={{ margin: '-12px 4px 16px', fontSize: 13, fontWeight: 600, color: C.muted }}>Pide al administrador que te la cambie desde Admin.</p>}
+      {hint && <p style={{ margin: '-12px 4px 16px', fontSize: 13, fontWeight: 500, color: C.muted }}>Pide al administrador que te la cambie desde Admin.</p>}
       <ErrorText msg={err} />
       <Btn type="submit" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</Btn>
-      {passkeySupported() && <Btn kind="secondary" icon="fingerprint" style={{ marginTop: 10, padding: '0 9px 0 0' }} disabled={busy} onClick={withPasskey}>Entrar con huella</Btn>}
+      {passkeySupported() && <Btn kind="secondary" icon="fingerprint" style={{ marginTop: 12, padding: '0 9px 0 0' }} disabled={busy} onClick={withPasskey}>Entrar con huella</Btn>}
     </form>
   )
 
@@ -118,19 +118,19 @@ export function Login() {
         <div style={{ width: 560, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
           <div style={{ width: 380 }}>
             <div style={{ margin: '0 0 28px' }}><Logo /></div>
-            <h1 style={{ margin: 0, fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em' }}>Hola de nuevo</h1>
-            <p style={{ margin: '6px 0 26px', color: C.muted, fontWeight: 600 }}>Entra para ver tus cuentas</p>
+            <h1 style={{ margin: 0, fontSize: 30, fontWeight: 600, letterSpacing: '-0.02em' }}>Hola de nuevo</h1>
+            <p style={{ margin: '6px 0 28px', color: C.muted, fontWeight: 500 }}>Entra para ver tus cuentas</p>
             {form}
-            <p style={{ margin: '18px 0 0', textAlign: 'center', fontSize: 14, color: C.muted, fontWeight: 600 }}>
-              ¿No tienes cuenta? <Link to="/registro" style={{ color: C.accentText, fontWeight: 800 }}>Crear una</Link>
+            <p style={{ margin: '20px 0 0', textAlign: 'center', fontSize: 14, color: C.muted, fontWeight: 500 }}>
+              ¿No tienes cuenta? <Link to="/registro" style={{ color: C.accentText, fontWeight: 600 }}>Crear una</Link>
             </p>
           </div>
         </div>
-        <div style={{ flex: 1, background: C.card, borderRadius: 32, margin: 20, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 56, gap: 18, boxShadow: 'var(--sh-card)' }}>
-          <p style={{ margin: 0, fontSize: 14, color: C.muted, fontWeight: 700 }}>Te quedan este mes</p>
-          <p style={{ margin: 0, fontSize: 72, fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1 }}>907,32 €</p>
+        <div style={{ flex: 1, background: C.card, borderRadius: 32, margin: 20, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 56, gap: 20, boxShadow: 'var(--sh-card)' }}>
+          <p style={{ margin: 0, fontSize: 14, color: C.muted, fontWeight: 500 }}>Te quedan este mes</p>
+          <p style={{ margin: 0, fontSize: 72, fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 1 }}>907,32 €</p>
           <DecorSpark />
-          <p style={{ margin: 0, fontSize: 20, fontWeight: 800, maxWidth: 420 }}>Tu dinero, claro y en un vistazo.</p>
+          <p style={{ margin: 0, fontSize: 20, fontWeight: 600, maxWidth: 420 }}>Tu dinero, claro y en un vistazo.</p>
         </div>
       </div>
     )
@@ -140,12 +140,12 @@ export function Login() {
     <div style={{ position: 'relative', minHeight: '100dvh', boxSizing: 'border-box', paddingBottom: 90, maxWidth: 560, margin: '0 auto' }}>
       <div style={{ padding: '70px 24px 0' }}>
         <Logo />
-        <h1 style={{ margin: '44px 0 6px', fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>Hola de nuevo</h1>
-        <p style={{ margin: '0 0 28px', color: C.muted, fontWeight: 600 }}>Entra para ver tus cuentas</p>
+        <h1 style={{ margin: '44px 0 6px', fontSize: 30, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.15 }}>Hola de nuevo</h1>
+        <p style={{ margin: '0 0 28px', color: C.muted, fontWeight: 500 }}>Entra para ver tus cuentas</p>
         {form}
       </div>
-      <p style={{ position: 'absolute', left: 0, right: 0, bottom: 34, margin: 0, textAlign: 'center', fontSize: 14, color: C.muted, fontWeight: 600 }}>
-        ¿No tienes cuenta? <Link to="/registro" style={{ color: C.accentText, fontWeight: 800 }}>Crear cuenta</Link>
+      <p style={{ position: 'absolute', left: 0, right: 0, bottom: 34, margin: 0, textAlign: 'center', fontSize: 14, color: C.muted, fontWeight: 500 }}>
+        ¿No tienes cuenta? <Link to="/registro" style={{ color: C.accentText, fontWeight: 600 }}>Crear cuenta</Link>
       </p>
     </div>
   )
@@ -231,7 +231,7 @@ export function Registro() {
         <div style={{ margin: '4px 0 20px', minHeight: 26 }}>
           {pass && <>
             <Progress ratio={st.ratio} color={st.color} />
-            <p style={{ margin: '6px 4px 0', fontSize: 12, fontWeight: 700, color: st.color }}>{st.label}</p>
+            <p style={{ margin: '6px 4px 0', fontSize: 12, fontWeight: 500, color: st.color }}>{st.label}</p>
           </>}
         </div>
         <ErrorText msg={err} />

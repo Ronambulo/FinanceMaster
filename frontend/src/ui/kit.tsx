@@ -31,7 +31,7 @@ export function useMoney() {
 export function Amount({ value, euro, style }: { value: number; euro?: boolean; style?: CSSProperties }) {
   const money = useMoney()
   const pos = value > 0
-  return <span style={{ fontWeight: 700, ...(pos ? { color: C.green } : {}), ...style }}>{money(value, { sign: true, euro })}</span>
+  return <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums', ...(pos ? { color: C.green } : {}), ...style }}>{money(value, { sign: true, euro })}</span>
 }
 
 // ── Botones ─────────────────────────────────────────────────────────────────
@@ -62,7 +62,7 @@ export function Btn({ kind = 'primary', icon, children, style, height = 52, ...r
   }
   return (
     <button type="button" {...rest} style={{
-      width: '100%', height, margin: 0, border: 0, borderRadius: 16, font: `800 15px ${FONT}`,
+      width: '100%', height, margin: 0, border: 0, borderRadius: 16, font: `600 15px ${FONT}`,
       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
       padding: icon ? '0 20px 0 15px' : '0 20px', cursor: rest.disabled ? 'default' : 'pointer', boxSizing: 'border-box', flex: 'none',
       opacity: rest.disabled ? 0.55 : 1, ...k[kind], ...style,
@@ -75,7 +75,7 @@ export function Fab({ onClick, label = 'Añadir movimiento' }: { onClick: () => 
     <button type="button" aria-label={label} onClick={onClick} style={{
       position: 'fixed', right: 22, bottom: 'calc(108px - var(--vb-gap, 0px))', width: 58, height: 58, borderRadius: 20, border: 0, background: C.accent,
       color: C.white, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
-      boxShadow: '0 8px 22px rgba(79,70,229,0.35)', zIndex: 30,
+      boxShadow: '0 8px 24px rgba(0,0,0,0.3)', zIndex: 30,
     }}><Icon name="plus" size={24} /></button>
   )
 }
@@ -83,10 +83,10 @@ export function Fab({ onClick, label = 'Añadir movimiento' }: { onClick: () => 
 // ── Cabeceras ───────────────────────────────────────────────────────────────
 export function Header({ title, sub, actions, style }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode; style?: CSSProperties }) {
   return (
-    <header style={{ padding: '22px 20px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, ...style }}>
+    <header style={{ padding: '24px 20px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, ...style }}>
       <div style={{ minWidth: 0 }}>
         {sub != null && <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500 }}>{sub}</p>}
-        <h1 style={{ margin: '2px 0 0', fontSize: 26, fontWeight: 800, letterSpacing: '-0.02em' }}>{title}</h1>
+        <h1 style={{ margin: '2px 0 0', fontSize: 26, fontWeight: 600, letterSpacing: '-0.02em' }}>{title}</h1>
       </div>
       <div style={{ display: 'flex', gap: 8 }}>{actions}</div>
     </header>
@@ -95,11 +95,11 @@ export function Header({ title, sub, actions, style }: { title: ReactNode; sub?:
 
 export function SubHeader({ title, sub, actions, back }: { title?: ReactNode; sub?: ReactNode; actions?: ReactNode; back?: string }) {
   return (
-    <header style={{ padding: '18px 16px 0', display: 'flex', alignItems: 'center', gap: 12 }}>
+    <header style={{ padding: '20px 16px 0', display: 'flex', alignItems: 'center', gap: 12 }}>
       <BackBtn to={back} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        {sub != null && <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 600 }}>{sub}</p>}
-        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</h1>
+        {sub != null && <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500 }}>{sub}</p>}
+        <h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</h1>
       </div>
       <div style={{ display: 'flex', gap: 8 }}>{actions}</div>
     </header>
@@ -107,14 +107,14 @@ export function SubHeader({ title, sub, actions, back }: { title?: ReactNode; su
 }
 
 export function Label({ children, style }: { children: ReactNode; style?: CSSProperties }) {
-  return <p style={{ margin: '22px 20px 8px', fontSize: 13, color: C.muted, fontWeight: 700, ...style }}>{children}</p>
+  return <p style={{ margin: '24px 20px 8px', fontSize: 13, color: C.muted, fontWeight: 500, ...style }}>{children}</p>
 }
 
 export function DayHead({ label, total }: { label: ReactNode; total?: ReactNode }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', margin: '18px 22px 8px' }}>
-      <span style={{ fontSize: 13, color: C.muted, fontWeight: 700 }}>{label}</span>
-      {total != null && <span style={{ fontSize: 13, color: C.muted, fontWeight: 700 }}>{total}</span>}
+    <div style={{ display: 'flex', justifyContent: 'space-between', margin: '20px 24px 8px' }}>
+      <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>{label}</span>
+      {total != null && <span style={{ fontSize: 13, color: C.muted, fontWeight: 500 }}>{total}</span>}
     </div>
   )
 }
@@ -142,10 +142,10 @@ export function Row({ lead, title, sub, trail, chevron, to, onClick, pad = '9px 
     <>
       {lead}
       <span style={{ minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</span>
-        {sub != null && sub !== '' && <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</span>}
+        <span style={{ display: 'block', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</span>
+        {sub != null && sub !== '' && <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 400, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</span>}
       </span>
-      <span style={{ fontWeight: 700, textAlign: 'right', whiteSpace: 'nowrap' }}>{trail}</span>
+      <span style={{ fontWeight: 600, textAlign: 'right', whiteSpace: 'nowrap' }}>{trail}</span>
       {chevron && <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={18} /></span>}
     </>
   )
@@ -167,8 +167,8 @@ export function SetRow({ icon, title, sub, to, onClick, trail, tone }: { icon: A
 export function KV({ k, v, onClick, pad = '13px 0' }: { k: ReactNode; v: ReactNode; onClick?: () => void; pad?: string }) {
   return (
     <div onClick={onClick} role={onClick ? 'button' : undefined} style={{ display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'center', padding: pad, cursor: onClick ? 'pointer' : undefined, gap: 12 }}>
-      <span style={{ color: C.muted, fontWeight: 600 }}>{k}</span>
-      <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, minWidth: 0 }}>{v}</span>
+      <span style={{ color: C.muted, fontWeight: 500 }}>{k}</span>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, minWidth: 0 }}>{v}</span>
     </div>
   )
 }
@@ -178,7 +178,7 @@ export function Chip({ active, icon, children, onClick, style }: { active?: bool
   return (
     <button type="button" aria-pressed={active} onClick={onClick} style={{
       height: 36, padding: icon ? '0 14px 0 11px' : '0 14px', border: 0, borderRadius: 99,
-      background: active ? C.accent : C.card, color: active ? C.white : C.text, font: `700 13px ${FONT}`,
+      background: active ? C.accent : C.card, color: active ? C.white : C.text, font: `500 13px ${FONT}`,
       display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', cursor: 'pointer', flex: 'none',
       ...(active ? {} : { boxShadow: 'var(--sh-card)' }), ...style,
     }}>{icon && <Icon name={icon} size={16} />}{children}</button>
@@ -191,7 +191,7 @@ export function ChipRow({ children, style }: { children: ReactNode; style?: CSSP
 
 export function SearchBox({ value, onChange, placeholder, autoFocus, style }: { value: string; onChange: (v: string) => void; placeholder: string; autoFocus?: boolean; style?: CSSProperties }) {
   return (
-    <label style={{ flex: 1, height: 48, boxSizing: 'border-box', borderRadius: 16, background: C.card, display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px', color: C.muted, boxShadow: 'var(--sh-card)', ...style }}>
+    <label style={{ flex: 1, height: 48, boxSizing: 'border-box', borderRadius: 16, background: C.card, display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', color: C.muted, boxShadow: 'var(--sh-card)', ...style }}>
       <Icon name="search" size={18} />
       <input type="search" value={value} autoFocus={autoFocus} onChange={e => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder}
         style={{ flex: 1, minWidth: 0, border: 0, background: 'transparent', color: C.text, font: `600 15px ${FONT}`, outline: 'none' }} />
@@ -204,8 +204,8 @@ export function Field({ label, icon, trail, style, id, ...rest }: InputHTMLAttri
   const fid = id ?? (label ? 'f-' + label.replace(/\W+/g, '-').toLowerCase() : undefined)
   return (
     <div style={{ margin: '0 0 12px', minWidth: 0, ...style }}>
-      {label && <label htmlFor={fid} style={{ display: 'block', fontSize: 13, fontWeight: 700, color: C.muted, margin: '0 0 6px 4px' }}>{label}</label>}
-      <div style={{ height: 52, boxSizing: 'border-box', borderRadius: 16, background: C.field, display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px' }}>
+      {label && <label htmlFor={fid} style={{ display: 'block', fontSize: 13, fontWeight: 500, color: C.muted, margin: '0 0 6px 4px' }}>{label}</label>}
+      <div style={{ height: 52, boxSizing: 'border-box', borderRadius: 16, background: C.field, display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px' }}>
         {icon && <span style={{ color: C.muted, display: 'flex' }}><Icon name={icon} size={18} /></span>}
         <input id={fid} {...rest} style={{ flex: 1, minWidth: 0, width: 0, border: 0, background: 'transparent', color: C.text, font: `600 15px ${FONT}`, outline: 'none' }} />
         {trail}
@@ -242,7 +242,7 @@ export function Ring({ ratio, size = 48, stroke = 6, color = C.green, children }
         <circle cx={h} cy={h} r={r} fill="none" stroke="var(--track)" strokeWidth={stroke} />
         <circle cx={h} cy={h} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${v.toFixed(1)} ${c.toFixed(1)}`} transform={`rotate(-90 ${h} ${h})`} />
       </svg>
-      <span style={{ position: 'relative', fontSize: 12, fontWeight: 800 }}>{children}</span>
+      <span style={{ position: 'relative', fontSize: 12, fontWeight: 600 }}>{children}</span>
     </span>
   )
 }
@@ -253,12 +253,12 @@ export function IconTile({ icon, size = 36, radius = 12, bg = C.soft, color = C.
 }
 
 export function Avatar({ name, size = 44 }: { name?: string | null; size?: number }) {
-  return <span aria-hidden="true" style={{ width: size, height: size, borderRadius: '50%', background: 'var(--avatar)', color: C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flex: 'none' }}>{(name || '?').trim().charAt(0).toUpperCase()}</span>
+  return <span aria-hidden="true" style={{ width: size, height: size, borderRadius: '50%', background: 'var(--avatar)', color: C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, flex: 'none' }}>{(name || '?').trim().charAt(0).toUpperCase()}</span>
 }
 
 export function Pill({ children, tone = 'green' }: { children: ReactNode; tone?: 'green' | 'red' | 'accent' | 'muted' }) {
-  const t = { green: ['var(--c-12301f)', C.green], red: ['var(--c-3a1a1e)', C.red], accent: [C.soft, C.accentText], muted: [C.field, C.muted] }[tone]
-  return <span style={{ background: t[0], color: t[1], borderRadius: 99, padding: '3px 10px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>{children}</span>
+  const color = { green: C.green, red: C.red, accent: C.accentText, muted: C.muted }[tone]
+  return <span style={{ color, fontSize: 12, fontWeight: 500, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{children}</span>
 }
 
 // ── Hoja inferior ───────────────────────────────────────────────────────────
@@ -299,13 +299,13 @@ export function Sheet({ open, onClose, title, children, actions, label }: { open
       <div ref={overlay} aria-hidden="true" onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'var(--overlay)', animation: 'fm-fade .15s' }} />
       <div ref={panel} role="dialog" aria-modal="true" aria-label={label ?? (typeof title === 'string' ? title : undefined)} style={{
         position: 'absolute', left: 0, right: 0, bottom: kb, maxHeight: kb ? `calc(100% - ${kb + 12}px)` : '92dvh', overflowY: 'auto', overflowX: 'hidden', overscrollBehavior: 'contain', boxSizing: 'border-box',
-        padding: '12px 18px max(26px, env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: C.pop, boxShadow: 'var(--sh-sheet)',
+        padding: '12px 20px max(28px, env(safe-area-inset-bottom))', borderRadius: '32px 32px 0 0', background: C.pop, boxShadow: 'var(--sh-sheet)',
         border: 'var(--pop-border)', animation: 'fm-up .2s ease-out', margin: '0 auto', maxWidth: 560, color: C.text,
       }}>
-        <span aria-hidden="true" style={{ display: 'block', width: 36, height: 5, margin: '0 auto 14px', borderRadius: 99, background: 'var(--c-4a4b58)' }} />
+        <span aria-hidden="true" style={{ display: 'block', width: 36, height: 5, margin: '0 auto 16px', borderRadius: 99, background: 'var(--c-4a4b58)' }} />
         {title != null && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '0 0 14px', gap: 12 }}>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800 }}>{title}</h2>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '0 0 16px', gap: 12 }}>
+            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>{title}</h2>
             <div style={{ display: 'flex', gap: 8 }}>{actions}<RoundBtn icon="close" label="Cerrar" size={40} bg={C.field} onClick={onClose} /></div>
           </div>
         )}
@@ -320,13 +320,13 @@ export function Sheet({ open, onClose, title, children, actions, label }: { open
 export function SheetOption({ icon, title, sub, selected, onClick, lead }: { icon?: AnyIcon; title: ReactNode; sub?: ReactNode; selected?: boolean; onClick: () => void; lead?: ReactNode }) {
   return (
     <button type="button" aria-pressed={selected} onClick={onClick} style={{
-      width: '100%', display: 'grid', gridTemplateColumns: (lead || icon ? '40px ' : '') + 'minmax(0, 1fr) 22px', gap: 12, alignItems: 'center', padding: '10px 0',
+      width: '100%', display: 'grid', gridTemplateColumns: (lead || icon ? '40px ' : '') + 'minmax(0, 1fr) 22px', gap: 12, alignItems: 'center', padding: '12px 0',
       border: 0, background: 'transparent', color: C.text, textAlign: 'left', font: 'inherit', cursor: 'pointer',
     }}>
       {lead ?? (icon && <IconTile icon={icon} size={40} radius={13} iconSize={19} />)}
       <span style={{ minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700 }}>{title}</span>
-        {sub && <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 600 }}>{sub}</span>}
+        <span style={{ display: 'block', fontWeight: 600 }}>{title}</span>
+        {sub && <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 400 }}>{sub}</span>}
       </span>
       <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: '50%', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', ...(selected ? { background: C.accent, color: C.white } : { boxShadow: 'inset 0 0 0 2px var(--track)' }) }}>{selected && <Icon name="check-mark" size={13} />}</span>
     </button>
@@ -348,16 +348,16 @@ export function Empty({ icon = 'text-unordered', title, text, action, full, tone
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: full ? '110px 36px 0' : '40px 28px 0' }}>
       <span aria-hidden="true" style={{ width: 88, height: 88, borderRadius: '50%', background: red ? 'var(--c-3a1a1e)' : 'var(--avatar)', color: red ? 'var(--c-ff9b9b)' : C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon name={icon} size={red ? 40 : 38} /></span>
-      <h2 style={{ margin: '20px 0 6px', fontSize: 20, fontWeight: 800 }}>{title}</h2>
-      {text && <p style={{ margin: 0, color: C.muted, fontWeight: 600, maxWidth: 360 }}>{text}</p>}
-      {action && <div style={{ marginTop: 22, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>{action}</div>}
+      <h2 style={{ margin: '20px 0 6px', fontSize: 20, fontWeight: 600 }}>{title}</h2>
+      {text && <p style={{ margin: 0, color: C.muted, fontWeight: 400, maxWidth: 360 }}>{text}</p>}
+      {action && <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>{action}</div>}
     </div>
   )
 }
 
 /** Botón de texto secundario de los estados ("Añadir a mano", "Ahora no"). */
 export function TextBtn({ children, onClick }: { children: ReactNode; onClick?: () => void }) {
-  return <button type="button" onClick={onClick} style={{ height: 52, border: 0, borderRadius: 16, background: 'transparent', color: C.accentText, font: `800 15px ${FONT}`, padding: '0 20px', cursor: 'pointer' }}>{children}</button>
+  return <button type="button" onClick={onClick} style={{ height: 52, border: 0, borderRadius: 16, background: 'transparent', color: C.accentText, font: `600 15px ${FONT}`, padding: '0 20px', cursor: 'pointer' }}>{children}</button>
 }
 
 /** Pantalla de error con reintento. */
@@ -380,14 +380,14 @@ export function SkelHero({ style }: { style?: CSSProperties }) {
     <section aria-hidden="true" style={{ background: C.card, borderRadius: 28, padding: 20, boxShadow: 'var(--sh-card)', ...style }}>
       <SkelBar w="40%" />
       <SkelBar w="70%" h={40} r={12} m="10px 0 0" />
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 16 }}><SkelBar h={56} r={16} /><SkelBar h={56} r={16} /></div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 16 }}><SkelBar h={56} r={16} /><SkelBar h={56} r={16} /></div>
     </section>
   )
 }
 
 export function SkelChart({ style }: { style?: CSSProperties }) {
   return (
-    <section aria-hidden="true" style={{ background: C.card, borderRadius: 24, padding: '16px 18px', boxShadow: 'var(--sh-card)', ...style }}>
+    <section aria-hidden="true" style={{ background: C.card, borderRadius: 24, padding: '16px 20px', boxShadow: 'var(--sh-card)', ...style }}>
       <SkelBar w="30%" /><SkelBar h={70} r={12} m="12px 0 0" />
     </section>
   )
@@ -397,7 +397,7 @@ export function SkelRows({ n = 4, style }: { n?: number; style?: CSSProperties }
   return (
     <section aria-hidden="true" style={{ background: C.card, borderRadius: 24, padding: '4px 16px', boxShadow: 'var(--sh-card)', ...style }}>
       {Array.from({ length: n }, (_, i) => (
-        <div key={i} style={{ display: 'grid', gridTemplateColumns: '40px 1fr 60px', gap: 12, alignItems: 'center', padding: '10px 0' }}>
+        <div key={i} style={{ display: 'grid', gridTemplateColumns: '40px 1fr 60px', gap: 12, alignItems: 'center', padding: '12px 0' }}>
           <SkelBar w={40} h={40} r={20} />
           <span><SkelBar w="60%" /><SkelBar w="35%" h={10} r={6} m="6px 0 0" /></span>
           <SkelBar w={60} />
@@ -410,14 +410,14 @@ export function SkelRows({ n = 4, style }: { n?: number; style?: CSSProperties }
 /** Control segmentado (Gasto · Ingreso · Traspaso). */
 export function Segmented<T extends string>({ value, options, onChange, label, disabled, style }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string; disabled?: (v: T) => boolean; style?: CSSProperties }) {
   return (
-    <div role="radiogroup" aria-label={label} style={{ display: 'flex', gap: 2, padding: 3, borderRadius: 13, background: 'var(--c-15161c)', ...style }}>
+    <div role="radiogroup" aria-label={label} style={{ display: 'flex', gap: 2, padding: 4, borderRadius: 14, background: 'var(--c-15161c)', ...style }}>
       {options.map(([v, text]) => {
         const on = v === value
         const off = !on && !!disabled?.(v)
         return (
           <button key={v} type="button" role="radio" aria-checked={on} disabled={off} onClick={() => onChange(v)} style={{
             flex: 1, height: 36, border: 0, borderRadius: 10, background: on ? C.card : 'transparent', color: on ? C.text : C.muted,
-            font: `${on ? 800 : 700} 13px ${FONT}`, cursor: off ? 'default' : 'pointer', opacity: off ? 0.45 : 1,
+            font: `${on ? 600 : 500} 13px ${FONT}`, cursor: off ? 'default' : 'pointer', opacity: off ? 0.45 : 1,
             boxShadow: on ? '0 1px 3px rgba(0,0,0,0.12)' : undefined,
           }}>{text}</button>
         )
@@ -430,10 +430,10 @@ export function Segmented<T extends string>({ value, options, onChange, label, d
 export function PickField({ label, lead, children, onClick, disabled, style }: { label: string; lead?: ReactNode; children: ReactNode; onClick?: () => void; disabled?: boolean; style?: CSSProperties }) {
   return (
     <div style={{ margin: '0 0 12px', minWidth: 0, ...style }}>
-      <p style={{ fontSize: 13, fontWeight: 700, color: C.muted, margin: '0 0 6px 4px' }}>{label}</p>
+      <p style={{ fontSize: 13, fontWeight: 500, color: C.muted, margin: '0 0 6px 4px' }}>{label}</p>
       <button type="button" aria-label={label} onClick={onClick} disabled={disabled} style={{
-        width: '100%', height: 52, boxSizing: 'border-box', border: 0, borderRadius: 16, background: C.field, display: 'flex', alignItems: 'center', gap: 10,
-        padding: '0 12px 0 10px', color: C.text, font: `700 15px ${FONT}`, cursor: disabled ? 'default' : 'pointer', boxShadow: 'var(--sh-card)',
+        width: '100%', height: 52, boxSizing: 'border-box', border: 0, borderRadius: 16, background: C.field, display: 'flex', alignItems: 'center', gap: 12,
+        padding: '0 12px 0 10px', color: C.text, font: `600 15px ${FONT}`, cursor: disabled ? 'default' : 'pointer', boxShadow: 'var(--sh-card)',
       }}>
         {lead}
         <span style={{ flex: 1, textAlign: 'left', paddingLeft: 6, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{children}</span>

@@ -70,14 +70,14 @@ function Form({ tx, pc }: { tx: Transaction; pc: boolean }) {
     <div style={pc ? { maxWidth: 560 } : { paddingBottom: 40 }}>
       <header style={{ padding: pc ? 0 : '18px 16px 0', display: 'flex', alignItems: 'center', gap: 12 }}>
         <RoundBtn icon="close" label="Cancelar" onClick={back} />
-        <div style={{ flex: 1, minWidth: 0 }}><h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em' }}>{txKind(tx) === 'income' ? 'Dividir ingreso' : 'Dividir gasto'}</h1></div>
+        <div style={{ flex: 1, minWidth: 0 }}><h1 style={{ margin: 0, fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em' }}>{txKind(tx) === 'income' ? 'Dividir ingreso' : 'Dividir gasto'}</h1></div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button type="button" disabled={busy} onClick={save} style={{ height: 44, border: 0, borderRadius: 14, background: C.accent, color: C.white, font: `800 15px ${FONT}`, padding: '0 16px', cursor: 'pointer', opacity: busy ? 0.6 : 1 }}>Guardar</button>
+          <button type="button" disabled={busy} onClick={save} style={{ height: 44, border: 0, borderRadius: 14, background: C.accent, color: C.white, font: `600 15px ${FONT}`, padding: '0 16px', cursor: 'pointer', opacity: busy ? 0.6 : 1 }}>Guardar</button>
         </div>
       </header>
-      <div style={{ textAlign: 'center', padding: '22px 20px 0' }}>
-        <p style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>{txTitle(tx)}</p>
-        <p style={{ margin: '2px 0 0', fontSize: 38, fontWeight: 800, letterSpacing: '-0.03em' }}>{money(tx.amount, { sign: true, euro: true })}</p>
+      <div style={{ textAlign: 'center', padding: '24px 20px 0' }}>
+        <p style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{txTitle(tx)}</p>
+        <p style={{ margin: '2px 0 0', fontSize: 38, fontWeight: 600, letterSpacing: '-0.03em' }}>{money(tx.amount, { sign: true, euro: true })}</p>
       </div>
       <section style={{ margin: `20px ${m}px 0`, background: C.card, borderRadius: 24, padding: '6px 16px', boxShadow: 'var(--sh-card)' }}>
         {parts.map((p, i) => {
@@ -86,14 +86,14 @@ function Form({ tx, pc }: { tx: Transaction; pc: boolean }) {
           return (
             <div key={p.key}>
               {i > 0 && <Divider margin="0" />}
-              <div style={{ display: 'grid', gridTemplateColumns: '40px 1fr 112px 32px', gap: 10, alignItems: 'center', padding: '8px 0' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '40px 1fr 112px 32px', gap: 12, alignItems: 'center', padding: '8px 0' }}>
                 <button type="button" aria-label={`Categoría: ${name}`} onClick={() => setPick(p.key)} style={{ border: 0, padding: 0, background: 'transparent', cursor: 'pointer', display: 'flex' }}>
                   <CatTile name={cat?.name} type={cat?.type} size={40} icon={19} />
                 </button>
-                <button type="button" onClick={() => setPick(p.key)} style={{ border: 0, padding: 0, background: 'transparent', color: C.text, font: `700 15px ${FONT}`, textAlign: 'left', cursor: 'pointer', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</button>
-                <label style={{ height: 44, borderRadius: 14, background: C.field, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0 12px', fontWeight: 800, boxShadow: focus === p.key ? 'inset 0 0 0 2px var(--c-5b52f0)' : undefined, cursor: 'text' }}>
+                <button type="button" onClick={() => setPick(p.key)} style={{ border: 0, padding: 0, background: 'transparent', color: C.text, font: `600 15px ${FONT}`, textAlign: 'left', cursor: 'pointer', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</button>
+                <label style={{ height: 44, borderRadius: 14, background: C.field, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '0 12px', fontWeight: 600, boxShadow: focus === p.key ? 'inset 0 0 0 2px var(--c-5b52f0)' : undefined, cursor: 'text' }}>
                   <input aria-label={`Importe de ${name}`} inputMode="decimal" value={p.text} onFocus={e => { setFocus(p.key); e.target.select() }} onBlur={() => setFocus(null)} onChange={e => setText(p.key, e.target.value)}
-                    style={{ width: '100%', minWidth: 0, border: 0, background: 'transparent', color: C.text, font: `800 15px ${FONT}`, textAlign: 'right', outline: 'none', padding: 0 }} />
+                    style={{ width: '100%', minWidth: 0, border: 0, background: 'transparent', color: C.text, font: `600 15px ${FONT}`, textAlign: 'right', outline: 'none', padding: 0 }} />
                   <span style={{ marginLeft: 4 }}>{cur()}</span>
                 </label>
                 {parts.length > 1 ? (
@@ -104,12 +104,12 @@ function Form({ tx, pc }: { tx: Transaction; pc: boolean }) {
             </div>
           )
         })}
-        <button type="button" onClick={() => setPick('new')} style={{ width: '100%', height: 48, marginTop: 4, border: 0, background: 'transparent', color: C.accentText, font: `800 15px ${FONT}`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0 9px 0 0', cursor: 'pointer' }}>
+        <button type="button" onClick={() => setPick('new')} style={{ width: '100%', height: 48, marginTop: 4, border: 0, background: 'transparent', color: C.accentText, font: `600 15px ${FONT}`, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '0 9px 0 0', cursor: 'pointer' }}>
           <Icon name="plus" size={18} />
           Añadir parte
         </button>
       </section>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: pc ? '14px 0 0' : '14px 20px 0', padding: '12px 16px', borderRadius: 16, background: statusOk ? 'var(--c-12301f)' : 'var(--c-3a2a14)', color: statusOk ? 'var(--c-6fe0a5)' : 'var(--c-ffc27a)', fontWeight: 800 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: pc ? '14px 0 0' : '14px 20px 0', padding: '12px 16px', borderRadius: 16, background: statusOk ? 'var(--c-12301f)' : 'var(--c-3a2a14)', color: statusOk ? 'var(--c-6fe0a5)' : 'var(--c-ffc27a)', fontWeight: 600 }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {statusOk && <Icon name="check-mark" size={18} />}
           {statusOk ? 'Cuadra' : left > 0 ? 'Falta' : 'Te pasas'}
@@ -118,7 +118,7 @@ function Form({ tx, pc }: { tx: Transaction; pc: boolean }) {
       </div>
       <div style={{ margin: pc ? '16px 0 0' : '16px 20px 0', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {([['Mitad y mitad', () => spread(2)], ['Por partes iguales', () => spread(Math.max(parts.length, 2))]] as const).map(([label, fn]) => (
-          <button key={label} type="button" onClick={fn} style={{ height: 36, padding: '0 14px', border: 0, borderRadius: 99, background: C.card, color: C.text, font: `700 13px ${FONT}`, display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', cursor: 'pointer', flex: 'none', boxShadow: 'var(--sh-card)' }}>{label}</button>
+          <button key={label} type="button" onClick={fn} style={{ height: 36, padding: '0 16px', border: 0, borderRadius: 99, background: C.card, color: C.text, font: `500 13px ${FONT}`, display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', cursor: 'pointer', flex: 'none', boxShadow: 'var(--sh-card)' }}>{label}</button>
         ))}
       </div>
 

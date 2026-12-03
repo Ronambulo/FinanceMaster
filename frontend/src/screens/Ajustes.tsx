@@ -49,7 +49,7 @@ const PC_TITLES: Record<SecId, string> = {
 const isSec = (s?: string): s is SecId => !!s && s in TITLES
 
 // ── Utilidades ──────────────────────────────────────────────────────────────
-const muted: CSSProperties = { color: C.muted, fontWeight: 600 }
+const muted: CSSProperties = { color: C.muted, fontWeight: 500 }
 const THEME_NAME: Record<ThemeMode, string> = { light: 'Claro', dark: 'Oscuro', system: 'Sistema' }
 
 function when(iso?: string | null): string {
@@ -92,7 +92,7 @@ function Group({ title, children, pad, action }: { title?: ReactNode; children: 
       <section style={{ background: C.card, borderRadius: 22, padding: pad === '16px' ? '20px 24px' : '16px 24px', boxShadow: 'var(--sh-card)', marginBottom: 16 }}>
         {(title || action) && (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>{title}</h2>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>{title}</h2>
             {action}
           </div>
         )}
@@ -170,11 +170,11 @@ function Hub() {
   return (
     <div style={{ paddingBottom: 40 }}>
       <Header title="Ajustes" />
-      <Section pad="14px 16px" style={{ marginTop: 18 }}>
-        <Link to="/ajustes/perfil" style={{ display: 'grid', gridTemplateColumns: '48px 1fr 18px', gap: 14, alignItems: 'center', color: C.text }}>
+      <Section pad="14px 16px" style={{ marginTop: 20 }}>
+        <Link to="/ajustes/perfil" style={{ display: 'grid', gridTemplateColumns: '48px 1fr 18px', gap: 16, alignItems: 'center', color: C.text }}>
           <Avatar name={user?.display_name || user?.username} size={48} />
           <span style={{ minWidth: 0 }}>
-            <span style={{ display: 'block', fontWeight: 800, fontSize: 17, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.display_name || user?.username}</span>
+            <span style={{ display: 'block', fontWeight: 600, fontSize: 17, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.display_name || user?.username}</span>
             <span style={{ display: 'block', fontSize: 13, ...muted }}>Usuario · {user?.username}</span>
           </span>
           <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={18} /></span>
@@ -208,7 +208,7 @@ function Hub() {
         </Rows>
       </Section>
 
-      <Section style={{ marginTop: 18 }}>
+      <Section style={{ marginTop: 20 }}>
         <SetRow icon="power-switch" title="Cerrar sesión" tone="danger" onClick={logout} trail={<span />} />
       </Section>
     </div>
@@ -224,7 +224,7 @@ export function UltraAjustes() {
   return (
     <div style={{ paddingBottom: 40 }}>
       <Header title="Ajustes" />
-      <Section style={{ margin: '18px 16px 0' }}>
+      <Section style={{ margin: '20px 16px 0' }}>
         <Rows>
           <SetRow icon="sliders" title="Modo" to="/ajustes/modo" trail={val('Ultra simple')} />
           <SetRow icon="color-palette" title="Tema" to="/ajustes/apariencia" trail={val(THEME_NAME[prefs.theme])} />
@@ -237,11 +237,11 @@ export function UltraAjustes() {
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <IconTile icon="sliders" size={40} radius={14} />
           <span>
-            <span style={{ display: 'block', fontWeight: 800 }}>¿Quieres ver más?</span>
+            <span style={{ display: 'block', fontWeight: 600 }}>¿Quieres ver más?</span>
             <span style={{ display: 'block', fontSize: 13, ...muted }}>Cuentas, inversiones y objetivos</span>
           </span>
         </div>
-        <Btn height={46} style={{ width: '100%', marginTop: 14 }} onClick={() => update({ ui_mode: 'normal' }).then(() => toast('Modo normal activado'))}>Pasar a Normal</Btn>
+        <Btn height={46} style={{ width: '100%', marginTop: 16 }} onClick={() => update({ ui_mode: 'normal' }).then(() => toast('Modo normal activado'))}>Pasar a Normal</Btn>
       </Section>
       <Section style={{ marginTop: 16 }}>
         <SetRow icon="power-switch" title="Cerrar sesión" tone="danger" onClick={logout} trail={<span />} />
@@ -282,7 +282,7 @@ function PCAjustes({ sec }: { sec: SecId }) {
     const active = it.id === sec
     return (
       <Link key={it.id} to={it.to ?? `/ajustes/${it.id}`} aria-current={active ? 'page' : undefined}
-        style={{ display: 'flex', alignItems: 'center', gap: 10, height: 40, padding: '0 12px', borderRadius: 12, fontWeight: 700, fontSize: 14, color: active ? C.accentText : C.text, background: active ? C.soft : 'transparent' }}>
+        style={{ display: 'flex', alignItems: 'center', gap: 12, height: 40, padding: '0 12px', borderRadius: 12, fontWeight: 500, fontSize: 14, color: active ? C.accentText : C.text, background: active ? C.soft : 'transparent' }}>
         <Icon name={it.icon} size={18} />{it.label}
       </Link>
     )
@@ -291,21 +291,21 @@ function PCAjustes({ sec }: { sec: SecId }) {
     <>
       <PCHeader title="Ajustes" sub={PC_TITLES[sec]} search={false} add={false} />
       <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: 24, alignItems: 'start' }}>
-        <nav aria-label="Secciones de ajustes" style={{ background: C.card, borderRadius: 22, padding: '6px 10px 12px', boxShadow: 'var(--sh-card)' }}>
+        <nav aria-label="Secciones de ajustes" style={{ background: C.card, borderRadius: 22, padding: '6px 12px 12px', boxShadow: 'var(--sh-card)' }}>
           {PC_NAV.map(g => (
             <div key={g.group}>
-              <p style={{ margin: '14px 12px 6px', fontSize: 12, ...muted, fontWeight: 700 }}>{g.group}</p>
+              <p style={{ margin: '16px 12px 6px', fontSize: 12, ...muted, fontWeight: 500 }}>{g.group}</p>
               {g.items.map(item)}
             </div>
           ))}
           {user?.is_admin && (
             <div>
-              <p style={{ margin: '14px 12px 6px', fontSize: 12, ...muted, fontWeight: 700 }}>Admin</p>
+              <p style={{ margin: '16px 12px 6px', fontSize: 12, ...muted, fontWeight: 500 }}>Admin</p>
               {item({ id: 'cuentas', label: 'Administración', icon: 'universal', to: '/admin' })}
             </div>
           )}
           <Divider margin="12px 0 8px" />
-          <button onClick={logout} style={{ display: 'flex', alignItems: 'center', gap: 10, height: 40, width: '100%', padding: '0 12px', borderRadius: 12, fontWeight: 700, fontSize: 14, color: C.red, background: 'transparent', border: 0, cursor: 'pointer', fontFamily: 'inherit' }}>
+          <button onClick={logout} style={{ display: 'flex', alignItems: 'center', gap: 12, height: 40, width: '100%', padding: '0 12px', borderRadius: 12, fontWeight: 500, fontSize: 14, color: C.red, background: 'transparent', border: 0, cursor: 'pointer', fontFamily: 'inherit' }}>
             <Icon name="power-switch" size={18} />Cerrar sesión
           </button>
         </nav>
@@ -340,7 +340,7 @@ function PerfilBody() {
       <Group pad="16px">
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: '8px 0 4px' }}>
           <Avatar name={user.display_name || user.username} size={72} />
-          <span style={{ fontSize: 20, fontWeight: 800, marginTop: 6 }}>{user.display_name || user.username}</span>
+          <span style={{ fontSize: 20, fontWeight: 600, marginTop: 6 }}>{user.display_name || user.username}</span>
           <Muted>Miembro desde {since}</Muted>
         </div>
       </Group>
@@ -386,7 +386,7 @@ function PeriodoFields() {
             const on = prefs.month_start === d
             return (
               <button key={d} type="button" aria-label={`Día ${d}`} aria-pressed={on} onClick={() => save({ month_start: d })} style={{
-                height: 44, border: 0, borderRadius: 14, cursor: 'pointer', font: 'inherit', fontWeight: 800, fontSize: 15,
+                height: 44, border: 0, borderRadius: 14, cursor: 'pointer', font: 'inherit', fontWeight: 600, fontSize: 15,
                 background: on ? C.accent : C.field, color: on ? C.white : C.text,
               }}>{d}</button>
             )
@@ -424,7 +424,7 @@ function ModoBody() {
   const user = useAuthStore(s => s.user)
   const seg = (
     <Segmented label="Modo de la app" value={prefs.ui_mode} options={[['ultra', 'Ultra simple'], ['normal', 'Normal']]}
-      onChange={v => update({ ui_mode: v })} style={pc ? undefined : { margin: '18px 16px 0' }} />
+      onChange={v => update({ ui_mode: v })} style={pc ? undefined : { margin: '20px 16px 0' }} />
   )
   return (
     <>
@@ -533,7 +533,7 @@ const THEME_PREVIEW: Record<ThemeMode, { bg: string; bar: string }> = {
 function ThemePreview({ mode, h }: { mode: ThemeMode; h: number }) {
   const p = THEME_PREVIEW[mode]
   return (
-    <span aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'flex-end', height: h, borderRadius: 14, background: p.bg, padding: 10, border: `1px solid ${C.line}` }}>
+    <span aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'flex-end', height: h, borderRadius: 14, background: p.bg, padding: 12, border: `1px solid ${C.line}` }}>
       <span style={{ height: 8, width: '60%', borderRadius: 4, background: p.bar, opacity: 0.9 }} />
       <span style={{ height: 8, width: '85%', borderRadius: 4, background: p.bar, opacity: 0.9 }} />
       <span style={{ height: 8, width: '40%', borderRadius: 4, background: C.accent }} />
@@ -561,7 +561,7 @@ function AparienciaBody() {
         <span style={{ display: 'block', borderRadius: 14, boxShadow: !pc && active ? `0 0 0 2px ${C.accent}` : undefined }}>
           <ThemePreview mode={m} h={pc ? 80 : 96} />
         </span>
-        <span style={{ display: 'block', marginTop: 8, fontWeight: 700, fontSize: 14, color: active ? C.accentText : C.text }}>{m === 'system' && pc ? 'Automático' : THEME_NAME[m]}</span>
+        <span style={{ display: 'block', marginTop: 8, fontWeight: 500, fontSize: 14, color: active ? C.accentText : C.text }}>{m === 'system' && pc ? 'Automático' : THEME_NAME[m]}</span>
       </button>
     )
   }
@@ -599,7 +599,7 @@ function AparienciaBody() {
       <Sheet open={sizeOpen} onClose={() => setSizeOpen(false)} title="Tamaño de texto">
         {TEXT_SIZES.map(t => (
           <SheetOption key={t.id} title={t.name} selected={size === t.id} onClick={() => pickSize(t.id)}
-            lead={<span style={{ width: 36, height: 36, borderRadius: 12, background: C.soft, color: C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 13 * t.zoom }}>{t.short}</span>} />
+            lead={<span style={{ width: 36, height: 36, borderRadius: 12, background: C.soft, color: C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: 13 * t.zoom }}>{t.short}</span>} />
         ))}
       </Sheet>
     </>
@@ -622,7 +622,7 @@ function CategoriasHeader() {
   return (
     <>
       <SubHeader title={TITLES.categorias} back="/ajustes" actions={<RoundBtn icon="plus" label="Nueva categoría" onClick={() => openNewCat()} />} />
-      <Segmented label="Tipo de categoría" value={kind} options={[['expense', 'Gastos'], ['income', 'Ingresos']]} onChange={setKind} style={{ margin: '18px 16px 0' }} />
+      <Segmented label="Tipo de categoría" value={kind} options={[['expense', 'Gastos'], ['income', 'Ingresos']]} onChange={setKind} style={{ margin: '20px 16px 0' }} />
     </>
   )
 }
@@ -667,7 +667,7 @@ function CategoriasBody() {
   const ruleGroups = list.filter(c => byCat.has(c.id))
   const refresh = () => { qc.invalidateQueries({ queryKey: ['categories'] }); qc.invalidateQueries({ queryKey: ['category-rules'] }); qc.invalidateQueries({ queryKey: ['category-usage'] }) }
 
-  if (cats.isLoading) return <div style={{ padding: '18px 16px', display: 'grid', gap: 12 }}><Skeleton h={260} /></div>
+  if (cats.isLoading) return <div style={{ padding: '20px 16px', display: 'grid', gap: 12 }}><Skeleton h={260} /></div>
   return (
     <>
       <Group title={kind === 'expense' ? 'Categorías de gasto' : 'Categorías de ingreso'}>
@@ -688,7 +688,7 @@ function CategoriasBody() {
       {(pending.data?.count ?? 0) > 0 && (
         <Group>
           <SetRow icon="sparkle" title="Revisar movimientos sin categoría" onClick={() => !recat.isPending && recat.mutate()}
-            trail={<span style={{ ...muted, fontWeight: 700 }}>{recat.isPending ? '…' : pending.data!.count}</span>} />
+            trail={<span style={{ ...muted, fontWeight: 600 }}>{recat.isPending ? '…' : pending.data!.count}</span>} />
         </Group>
       )}
       {ruleGroups.length > 0 && (
@@ -713,10 +713,10 @@ function SetRowCat({ cat, sub, count, onClick }: { cat: Category; sub?: string; 
       style={{ display: 'grid', gridTemplateColumns: '36px minmax(0,1fr) auto 18px', gap: 12, alignItems: 'center', padding: '9px 0', color: C.text, cursor: 'pointer' }}>
       <CatTile name={cat.name} type={cat.type} size={36} />
       <span style={{ minWidth: 0 }}>
-        <span style={{ display: 'block', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cat.name}</span>
+        <span style={{ display: 'block', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cat.name}</span>
         {sub && <span style={{ display: 'block', fontSize: 12, ...muted }}>{sub}</span>}
       </span>
-      <span style={{ fontWeight: 700, color: C.muted }}>{count ? fmtInt(count) : ''}</span>
+      <span style={{ fontWeight: 500, color: C.muted }}>{count ? fmtInt(count) : ''}</span>
       <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={18} /></span>
     </a>
   )
@@ -764,16 +764,16 @@ function CategorySheet({ cat, rules, onClose, onChanged }: { cat: Category | nul
     <Sheet open={!!cat} onClose={onClose} title={cat?.name}
       actions={cat && !cat.is_system ? <Btn kind="danger" icon="delete" height={46} onClick={remove} style={{ width: '100%' }}>Eliminar categoría</Btn> : undefined}>
       {cat && (
-        <div style={{ display: 'grid', gap: 14 }}>
+        <div style={{ display: 'grid', gap: 16 }}>
           {!cat.is_system && (
             <Field label="Nombre" value={name} onChange={e => setName(e.target.value)} onBlur={saveName} onKeyDown={e => e.key === 'Enter' && saveName()} />
           )}
           <div>
-            <p style={{ margin: '4px 0 8px', fontSize: 13, ...muted, fontWeight: 700 }}>Reglas</p>
+            <p style={{ margin: '4px 0 8px', fontSize: 13, ...muted, fontWeight: 500 }}>Reglas</p>
             {rules.length === 0 && <p style={{ margin: '0 0 8px', ...muted }}>Sin reglas.</p>}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {rules.map(r => (
-                <span key={r.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: editRule?.id === r.id ? C.soft : C.field, borderRadius: 99, padding: '6px 6px 6px 12px', fontWeight: 700, fontSize: 14 }}>
+                <span key={r.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: editRule?.id === r.id ? C.soft : C.field, borderRadius: 99, padding: '6px 6px 6px 12px', fontWeight: 500, fontSize: 14 }}>
                   <button type="button" aria-label={`Editar ${r.keyword}`} onClick={() => { setEditRule(r); setKw(r.keyword) }}
                     style={{ border: 0, background: 'transparent', padding: 0, color: editRule?.id === r.id ? C.accentText : C.text, font: 'inherit', cursor: 'pointer' }}>{r.keyword}</button>
                   <button aria-label={`Quitar ${r.keyword}`} onClick={() => run(() => catApi.deleteRule(r.id), 'Regla quitada')}
@@ -790,8 +790,8 @@ function CategorySheet({ cat, rules, onClose, onChanged }: { cat: Category | nul
             <RoundBtn icon={editRule ? 'check-mark' : 'plus'} label={editRule ? 'Guardar regla' : 'Añadir regla'} size={52} onClick={addRule} disabled={!kw.trim() || kw.trim() === editRule?.keyword} />
           </div>
           {preview.data && probe === kw.trim() && (
-            <div style={{ background: C.field, borderRadius: 16, padding: '10px 14px', fontSize: 13, fontWeight: 600 }}>
-              <span style={{ fontWeight: 800 }}>{preview.data.matches === 0 ? 'No coincide con ningún movimiento' : `Coincide con ${fmtInt(preview.data.matches)} ${preview.data.matches === 1 ? 'movimiento' : 'movimientos'}`}</span>
+            <div style={{ background: C.field, borderRadius: 16, padding: '12px 16px', fontSize: 13, fontWeight: 600 }}>
+              <span style={{ fontWeight: 600 }}>{preview.data.matches === 0 ? 'No coincide con ningún movimiento' : `Coincide con ${fmtInt(preview.data.matches)} ${preview.data.matches === 1 ? 'movimiento' : 'movimientos'}`}</span>
               {preview.data.applicable > 0 && <span style={muted}>{` · ${fmtInt(preview.data.applicable)} cambiarán a ${cat.name}`}</span>}
               {preview.data.samples.length > 0 && <span style={{ display: 'block', ...muted, marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{preview.data.samples.slice(0, 3).join(', ')}</span>}
             </div>
@@ -844,15 +844,15 @@ function TRCard() {
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         <IconTile icon="bank-card" size={44} radius={14} />
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontWeight: 800 }}>Trade Republic</span>
+          <span style={{ display: 'block', fontWeight: 600 }}>Trade Republic</span>
           <span style={{ display: 'block', fontSize: 13, ...muted }}>{st.isLoading ? 'Comprobando…' : sub}</span>
         </span>
         {s?.connected && <Pill>Activo</Pill>}
       </div>
-      <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+      <div style={{ display: 'flex', gap: 12, marginTop: 16 }}>
         {s?.connected ? (
           <>
-            <Btn kind="secondary" icon="refresh" height={44} style={{ flex: 1, paddingLeft: 14 }} disabled={sync.isPending} onClick={() => sync.mutate()}>{sync.isPending ? 'Sincronizando…' : 'Sincronizar'}</Btn>
+            <Btn kind="secondary" icon="refresh" height={44} style={{ flex: 1, paddingLeft: 16 }} disabled={sync.isPending} onClick={() => sync.mutate()}>{sync.isPending ? 'Sincronizando…' : 'Sincronizar'}</Btn>
             <Btn kind="ghost" height={44} style={{ flex: 1, color: C.red }} onClick={disconnect}>Desconectar</Btn>
           </>
         ) : (
@@ -917,7 +917,7 @@ function WebhooksCard() {
       <Sheet open={open} onClose={() => setOpen(false)} title="Nuevo webhook"
         actions={<Btn height={50} style={{ width: '100%' }} disabled={!valid || create.isPending} onClick={() => create.mutate()}>Crear</Btn>}>
         <Field label="URL" placeholder="https://" inputMode="url" autoCapitalize="off" value={url} onChange={e => setUrl(e.target.value)} />
-        <p style={{ margin: '16px 0 4px', fontSize: 13, ...muted, fontWeight: 700 }}>Eventos</p>
+        <p style={{ margin: '16px 0 4px', fontSize: 13, ...muted, fontWeight: 500 }}>Eventos</p>
         {WEBHOOK_EVENTS.map(([id, label]) => (
           <ToggleRow key={id} icon="notification-bell" title={label} on={events.includes(id)}
             onChange={v => setEvents(ev => (v ? [...ev, id] : ev.filter(x => x !== id)))} />
@@ -951,17 +951,17 @@ function AtajosCard() {
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <IconTile icon="shortcut" size={44} radius={14} />
           <span style={{ minWidth: 0 }}>
-            <span style={{ display: 'block', fontWeight: 800 }}>Atajos de iPhone</span>
+            <span style={{ display: 'block', fontWeight: 600 }}>Atajos de iPhone</span>
             <span style={{ display: 'block', fontSize: 13, ...muted }}>Apunta gastos con Apple Pay</span>
           </span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: C.field, borderRadius: 14, padding: '0 6px 0 14px', height: 48, marginTop: 14 }}>
-          <code style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 700, color: fresh || latest ? C.text : C.muted }}>{shown}</code>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: C.field, borderRadius: 14, padding: '0 6px 0 14px', height: 48, marginTop: 16 }}>
+          <code style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 500, color: fresh || latest ? C.text : C.muted }}>{shown}</code>
           {fresh && <RoundBtn icon="copy" label="Copiar token" size={36} iconSize={18} bg={C.card} onClick={() => copy(fresh, 'Token copiado')} />}
         </div>
-        <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
-          <Btn icon="download" height={44} style={{ flex: 1, paddingLeft: 14 }} onClick={() => setGuide(true)}>Instalar atajo</Btn>
-          <Btn kind="secondary" icon="refresh" height={44} style={{ flex: 1, paddingLeft: 14 }} disabled={create.isPending} onClick={() => create.mutate()}>Nuevo token</Btn>
+        <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
+          <Btn icon="download" height={44} style={{ flex: 1, paddingLeft: 16 }} onClick={() => setGuide(true)}>Instalar atajo</Btn>
+          <Btn kind="secondary" icon="refresh" height={44} style={{ flex: 1, paddingLeft: 16 }} disabled={create.isPending} onClick={() => create.mutate()}>Nuevo token</Btn>
         </div>
       </Group>
       {list.length > 0 && (
@@ -975,17 +975,17 @@ function AtajosCard() {
         </Group>
       )}
       <Sheet open={guide} onClose={() => setGuide(false)} title="Instalar el atajo">
-        <ol style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 10, lineHeight: 1.45 }}>
+        <ol style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 12, lineHeight: 1.45 }}>
           <li>Pulsa <b>Nuevo token</b> y cópialo.</li>
           <li>En Atajos crea una automatización <b>Cartera → al pagar</b>.</li>
           <li>Añade la acción <b>Obtener contenido de URL</b> con método <b>POST</b> y esta URL:</li>
         </ol>
         <CopyBox value={QUICK_URL()} />
-        <ol start={4} style={{ margin: '12px 0 0', paddingLeft: 20, display: 'grid', gap: 10, lineHeight: 1.45 }}>
+        <ol start={4} style={{ margin: '12px 0 0', paddingLeft: 20, display: 'grid', gap: 12, lineHeight: 1.45 }}>
           <li>Cabecera <b>Authorization</b> con este valor (cambia TOKEN por el tuyo):</li>
         </ol>
         <CopyBox value={`Bearer ${fresh ?? 'TOKEN'}`} />
-        <ol start={5} style={{ margin: '12px 0 0', paddingLeft: 20, display: 'grid', gap: 10, lineHeight: 1.45 }}>
+        <ol start={5} style={{ margin: '12px 0 0', paddingLeft: 20, display: 'grid', gap: 12, lineHeight: 1.45 }}>
           <li>Cuerpo JSON con <b>amount</b> (Importe), <b>name</b> (Comercio) y <b>type</b> = expense.</li>
         </ol>
       </Sheet>
@@ -995,8 +995,8 @@ function AtajosCard() {
 
 function CopyBox({ value }: { value: string }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: C.field, borderRadius: 14, padding: '0 6px 0 14px', height: 46, marginTop: 10 }}>
-      <code style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 13, fontWeight: 700 }}>{value}</code>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: C.field, borderRadius: 14, padding: '0 6px 0 14px', height: 46, marginTop: 12 }}>
+      <code style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 13, fontWeight: 500 }}>{value}</code>
       <RoundBtn icon="copy" label="Copiar" size={34} iconSize={16} bg={C.card} onClick={() => copy(value)} />
     </div>
   )
@@ -1067,7 +1067,7 @@ function DatosBody() {
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <IconTile icon={last ? 'feedback-success' : 'feedback-warning'} size={44} radius={14} bg={last ? 'var(--c-12301f)' : C.soft} color={last ? C.green : C.accentText} />
           <span style={{ minWidth: 0 }}>
-            <span style={{ display: 'block', fontWeight: 800 }}>{last ? `Última copia: ${ago(last)}` : 'Aún no has hecho ninguna copia'}</span>
+            <span style={{ display: 'block', fontWeight: 600 }}>{last ? `Última copia: ${ago(last)}` : 'Aún no has hecho ninguna copia'}</span>
             <span style={{ display: 'block', fontSize: 13, ...muted }}>{sum.isLoading ? '…' : `${fmtInt(txCount)} movimientos`}</span>
           </span>
         </div>
@@ -1084,7 +1084,7 @@ function DatosBody() {
         <Group title="Exportar" pad="16px">
           <div style={{ display: 'grid', gap: 12 }}>
             <Segmented label="Formato" value={format} options={[['csv', 'CSV'], ['xlsx', 'Excel'], ['json', 'JSON']]} onChange={setFormat} />
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <PickField label="Desde" onClick={() => setPick('from')}>{from ? label(from) : 'El principio'}</PickField>
               <PickField label="Hasta" onClick={() => setPick('to')}>{to ? label(to) : 'Hoy'}</PickField>
             </div>
@@ -1194,7 +1194,7 @@ function SeguridadBody() {
             <SetRow key={s.id} icon={/iPhone|iPad|Android/.test(s.device) ? 'phone' : 'data-node'} title={s.device}
               sub={s.current ? 'Este dispositivo' : lastAccessShort(s.last_seen_at ?? s.created_at)}
               trail={s.current ? <></> : <button type="button" aria-label={`Cerrar ${s.device}`} onClick={() => closeOne.mutate(s.id)} disabled={closeOne.isPending}
-                style={{ border: 0, background: 'transparent', color: C.red, font: 'inherit', fontWeight: 800, fontSize: 14, cursor: 'pointer', padding: '6px 0' }}>Cerrar</button>} />
+                style={{ border: 0, background: 'transparent', color: C.red, font: 'inherit', fontWeight: 600, fontSize: 14, cursor: 'pointer', padding: '6px 0' }}>Cerrar</button>} />
           ))}
         </Rows>
       </Sheet>
@@ -1209,7 +1209,7 @@ function SeguridadBody() {
             <SetRow key={p.id} icon={/iPhone|iPad|Android/.test(p.device ?? '') ? 'phone' : 'data-node'} title={p.device || 'Dispositivo'}
               sub={p === mine ? 'Este dispositivo' : p.last_used_at ? `Usada ${lastAccessShort(p.last_used_at).toLowerCase()}` : `Añadida ${lastAccessShort(p.created_at).toLowerCase()}`}
               trail={<button type="button" aria-label={`Quitar ${p.device}`} disabled={pkBusy} onClick={() => togglePasskey(false, p)}
-                style={{ border: 0, background: 'transparent', color: C.red, font: 'inherit', fontWeight: 800, fontSize: 14, cursor: 'pointer', padding: '6px 0' }}>Quitar</button>} />
+                style={{ border: 0, background: 'transparent', color: C.red, font: 'inherit', fontWeight: 600, fontSize: 14, cursor: 'pointer', padding: '6px 0' }}>Quitar</button>} />
           ))}
         </Rows>
       </Sheet>
@@ -1237,7 +1237,7 @@ function StatusRow({ icon, title, value, warn }: { icon: AnyIcon; title: string;
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '36px minmax(0,1fr) auto', gap: 12, alignItems: 'center', padding: '9px 0' }}>
       <IconTile icon={warn ? 'feedback-warning' : icon} bg={warn ? 'var(--c-3a1a1e)' : C.soft} color={warn ? C.red : C.accentText} />
-      <span style={{ fontWeight: 700 }}>{title}</span>
+      <span style={{ fontWeight: 600 }}>{title}</span>
       <span style={{ ...muted, textAlign: 'right' }}>{value}</span>
     </div>
   )
@@ -1307,7 +1307,7 @@ function DiagnosticoBody() {
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
             <IconTile icon="sparkle" size={44} radius={14} />
             <span>
-              <span style={{ display: 'block', fontWeight: 800 }}>Disponible</span>
+              <span style={{ display: 'block', fontWeight: 600 }}>Disponible</span>
               <span style={{ display: 'block', fontSize: 13, ...muted }}>Este mes: {fmtInt(asked)} {asked === 1 ? 'pregunta' : 'preguntas'}</span>
             </span>
           </div>

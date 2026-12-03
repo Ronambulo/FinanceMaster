@@ -46,7 +46,7 @@ export default function Wrapped() {
   if (q.isError || !q.data) {
     return (
       <div style={{ ...shell, flexDirection: 'column', gap: 16, padding: 24, textAlign: 'center' }}>
-        <p style={{ margin: 0, fontWeight: 800, fontSize: 20 }}>Aún no hay un mes cerrado que resumir</p>
+        <p style={{ margin: 0, fontWeight: 600, fontSize: 20 }}>Aún no hay un mes cerrado que resumir</p>
         <button type="button" onClick={close} style={pillBtn(true)}>Volver</button>
       </div>
     )
@@ -55,7 +55,7 @@ export default function Wrapped() {
 }
 
 function pillBtn(primary: boolean): CSSProperties {
-  return { height: 48, padding: '0 22px', border: 0, borderRadius: 99, font: `800 15px ${FONT}`, cursor: 'pointer',
+  return { height: 48, padding: '0 24px', border: 0, borderRadius: 99, font: `600 15px ${FONT}`, cursor: 'pointer',
     background: primary ? '#fff' : 'rgba(255,255,255,.16)', color: primary ? '#111' : '#fff' }
 }
 
@@ -121,10 +121,10 @@ function Story({ d, onClose }: { d: WrappedData; onClose: () => void }) {
           style={{ position: 'absolute', top: 'calc(env(safe-area-inset-top) + 22px)', right: 12, zIndex: 3, width: 40, height: 40, border: 0, borderRadius: '50%', background: 'rgba(0,0,0,.25)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
           <Icon name="close" size={20} />
         </button>
-        <div key={slides[i].key} className="fm-wr" style={{ position: 'absolute', inset: 0, padding: 'calc(env(safe-area-inset-top) + 84px) 28px calc(env(safe-area-inset-bottom) + 40px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 14 }}>
+        <div key={slides[i].key} className="fm-wr" style={{ position: 'absolute', inset: 0, padding: 'calc(env(safe-area-inset-top) + 84px) 28px calc(env(safe-area-inset-bottom) + 40px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 16 }}>
           {slides[i].body}
           {i === last && (
-            <div style={{ display: 'flex', gap: 10, marginTop: 18, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 12, marginTop: 20, flexWrap: 'wrap' }}>
               <button type="button" style={pillBtn(true)} onClick={() => nav(`/cierre?start=${d.start}&end=${d.end}`, { replace: true })}>Ver el cierre</button>
               <button type="button" style={pillBtn(false)} onClick={() => go(0)}>Otra vez</button>
             </div>
@@ -135,10 +135,10 @@ function Story({ d, onClose }: { d: WrappedData; onClose: () => void }) {
   )
 }
 
-const kicker: CSSProperties = { margin: 0, fontSize: 15, fontWeight: 800, opacity: 0.8, letterSpacing: '0.02em' }
-const huge: CSSProperties = { margin: 0, fontSize: 'clamp(44px, 14vw, 64px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1 }
-const big: CSSProperties = { margin: 0, fontSize: 'clamp(30px, 9vw, 40px)', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.08 }
-const text: CSSProperties = { margin: 0, fontSize: 18, fontWeight: 700, opacity: 0.9, lineHeight: 1.35 }
+const kicker: CSSProperties = { margin: 0, fontSize: 15, fontWeight: 600, opacity: 0.8, letterSpacing: '0.02em' }
+const huge: CSSProperties = { margin: 0, fontSize: 'clamp(44px, 14vw, 64px)', fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 1 }
+const big: CSSProperties = { margin: 0, fontSize: 'clamp(30px, 9vw, 40px)', fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1.08 }
+const text: CSSProperties = { margin: 0, fontSize: 18, fontWeight: 600, opacity: 0.9, lineHeight: 1.35 }
 
 function buildSlides(d: WrappedData, eur: (v: number) => string, month: string): Slide[] {
   const out: Slide[] = []
@@ -155,7 +155,7 @@ function buildSlides(d: WrappedData, eur: (v: number) => string, month: string):
     <p style={huge}>{eur(d.spent)}</p>
     <p style={text}>Unos {eur(d.per_day)} al día.</p>
     {spentPct != null && Math.abs(spentPct) >= 1 && (
-      <p style={{ ...text, fontWeight: 800 }}>{Math.abs(Math.round(spentPct))} % {spentPct < 0 ? 'menos' : 'más'} que el mes anterior.</p>
+      <p style={{ ...text, fontWeight: 600 }}>{Math.abs(Math.round(spentPct))} % {spentPct < 0 ? 'menos' : 'más'} que el mes anterior.</p>
     )}
   </> })
 
@@ -169,11 +169,11 @@ function buildSlides(d: WrappedData, eur: (v: number) => string, month: string):
       {d.top_categories.length > 1 && (
         <div style={{ display: 'grid', gap: 8, marginTop: 6 }}>
           {d.top_categories.slice(0, 5).map((c, n) => (
-            <div key={c.category_id ?? 'none'} style={{ display: 'grid', gridTemplateColumns: '22px minmax(0,1fr) auto', gap: 10, alignItems: 'center', fontWeight: 800, fontSize: 15 }}>
+            <div key={c.category_id ?? 'none'} style={{ display: 'grid', gridTemplateColumns: '22px minmax(0,1fr) auto', gap: 12, alignItems: 'center', fontWeight: 600, fontSize: 15 }}>
               <span style={{ opacity: 0.7 }}>{n + 1}</span>
               <span style={{ position: 'relative', height: 30, borderRadius: 10, background: 'rgba(255,255,255,.12)', overflow: 'hidden' }}>
                 <span style={{ position: 'absolute', inset: 0, width: `${Math.max(8, (c.amount / top.amount) * 100)}%`, background: 'rgba(255,255,255,.28)', borderRadius: 10 }} />
-                <span style={{ position: 'relative', lineHeight: '30px', paddingLeft: 10, whiteSpace: 'nowrap' }}>{c.name}</span>
+                <span style={{ position: 'relative', lineHeight: '30px', paddingLeft: 12, whiteSpace: 'nowrap' }}>{c.name}</span>
               </span>
               <span>{eur(c.amount)}</span>
             </div>
@@ -211,7 +211,7 @@ function buildSlides(d: WrappedData, eur: (v: number) => string, month: string):
       <p style={huge}>{eur(b.amount)}</p>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <MerchantTile name={b.name} merchant={b.merchant} size={48} radius={16} />
-        <p style={{ ...text, fontWeight: 800 }}>{b.name}</p>
+        <p style={{ ...text, fontWeight: 600 }}>{b.name}</p>
       </div>
       <p style={text}>El {day}.</p>
     </> })
@@ -222,7 +222,7 @@ function buildSlides(d: WrappedData, eur: (v: number) => string, month: string):
       <p style={kicker}>Tu día más caro</p>
       <p style={huge}>Los {d.top_weekday.name.endsWith('s') ? d.top_weekday.name : `${d.top_weekday.name}s`}</p>
       <p style={text}>Se llevaron {eur(d.top_weekday.amount)} del mes.</p>
-      {d.no_spend_days > 0 && <p style={{ ...text, fontWeight: 800 }}>Y {d.no_spend_days === 1 ? 'tuviste 1 día' : `tuviste ${d.no_spend_days} días`} sin gastar nada.</p>}
+      {d.no_spend_days > 0 && <p style={{ ...text, fontWeight: 600 }}>Y {d.no_spend_days === 1 ? 'tuviste 1 día' : `tuviste ${d.no_spend_days} días`} sin gastar nada.</p>}
     </> })
   }
 
@@ -231,7 +231,7 @@ function buildSlides(d: WrappedData, eur: (v: number) => string, month: string):
       <p style={kicker}>Comercios</p>
       <p style={huge}>{d.merchant_count}</p>
       <p style={text}>sitios distintos donde pagaste con tarjeta.</p>
-      {d.new_merchants > 0 && <p style={{ ...text, fontWeight: 800 }}>{d.new_merchants === 1 ? '1 era nuevo' : `${d.new_merchants} eran nuevos`} para ti.</p>}
+      {d.new_merchants > 0 && <p style={{ ...text, fontWeight: 600 }}>{d.new_merchants === 1 ? '1 era nuevo' : `${d.new_merchants} eran nuevos`} para ti.</p>}
     </> })
   }
 
@@ -240,7 +240,7 @@ function buildSlides(d: WrappedData, eur: (v: number) => string, month: string):
     <p style={kicker}>{d.saved >= 0 ? 'Al final del mes ahorraste' : 'Este mes gastaste de más'}</p>
     <p style={huge}>{eur(Math.abs(d.saved))}</p>
     {rate != null && d.saved > 0 && <p style={text}>El {rate} % de lo que entró.</p>}
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 8 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 8 }}>
       <Stat k="Entró" v={eur(d.income)} />
       <Stat k="Salió" v={eur(d.spent)} />
       <Stat k="Gastos" v={String(d.count)} />
@@ -252,9 +252,9 @@ function buildSlides(d: WrappedData, eur: (v: number) => string, month: string):
 
 function Stat({ k, v }: { k: string; v: string }) {
   return (
-    <div style={{ background: 'rgba(255,255,255,.12)', borderRadius: 18, padding: '12px 14px' }}>
-      <span style={{ display: 'block', fontSize: 13, fontWeight: 700, opacity: 0.75 }}>{k}</span>
-      <span style={{ display: 'block', fontSize: 20, fontWeight: 800, marginTop: 2 }}>{v}</span>
+    <div style={{ background: 'rgba(255,255,255,.12)', borderRadius: 18, padding: '12px 16px' }}>
+      <span style={{ display: 'block', fontSize: 13, fontWeight: 500, opacity: 0.75 }}>{k}</span>
+      <span style={{ display: 'block', fontSize: 20, fontWeight: 600, marginTop: 2 }}>{v}</span>
     </div>
   )
 }

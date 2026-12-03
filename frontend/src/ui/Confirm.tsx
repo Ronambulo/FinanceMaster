@@ -34,10 +34,10 @@ export function ConfirmHost() {
           <span style={{ width: 64, height: 64, borderRadius: '50%', background: danger ? 'var(--c-3a1a1e)' : C.soft, color: danger ? C.red : C.accentText, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={ask.icon ?? (danger ? 'delete' : 'help')} size={28} />
           </span>
-          <h2 style={{ margin: '14px 0 6px', fontSize: 20, fontWeight: 800 }}>{ask.title}</h2>
-          {ask.text ? <p style={{ margin: '0 0 20px', color: C.muted, fontWeight: 600 }}>{ask.text}</p> : <div style={{ height: 14 }} />}
+          <h2 style={{ margin: '16px 0 6px', fontSize: 20, fontWeight: 600 }}>{ask.title}</h2>
+          {ask.text ? <p style={{ margin: '0 0 20px', color: C.muted, fontWeight: 500 }}>{ask.text}</p> : <div style={{ height: 14 }} />}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <Btn kind="secondary" onClick={() => done(false)} style={{ background: C.field, boxShadow: 'none' }}>Cancelar</Btn>
           <Btn kind={danger ? 'danger' : 'primary'} autoFocus onClick={() => done(true)}>{ask.action ?? 'Borrar'}</Btn>
         </div>

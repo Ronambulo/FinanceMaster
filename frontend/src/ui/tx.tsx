@@ -66,7 +66,7 @@ export function MergedPill({ tx }: { tx: Transaction }) {
   if (!n) return null
   return (
     <span aria-label={`Fusión de ${n} movimientos`} title={`Fusión de ${n} movimientos`}
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 3, height: 18, padding: '0 6px 0 5px', borderRadius: 9, background: C.soft, color: C.accentText, fontSize: 11, fontWeight: 800, flex: 'none' }}>
+      style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: C.muted, fontSize: 12, fontWeight: 400, fontVariantNumeric: 'tabular-nums', flex: 'none' }}>
       <Icon name="link" size={11} />{n}
     </span>
   )
@@ -110,7 +110,7 @@ export function Spark({ values, width, height, id }: { values: number[]; width: 
 }
 
 /** Barra de categoría del bloque "Este mes". */
-export function CatBar({ name, total, ratio, tile = 32, pad = '7px 0', gap = 5 }: { name: string; total: number; ratio: number; tile?: number; pad?: string; gap?: number }) {
+export function CatBar({ name, total, ratio, tile = 32, pad = '8px 0', gap = 4 }: { name: string; total: number; ratio: number; tile?: number; pad?: string; gap?: number }) {
   const money = useMoney()
   const t = catTone(name)
   const c = toneColors(t)
@@ -118,10 +118,10 @@ export function CatBar({ name, total, ratio, tile = 32, pad = '7px 0', gap = 5 }
     <div style={{ display: 'grid', gridTemplateColumns: `${tile}px 1fr auto`, gap: 12, alignItems: 'center', padding: pad }}>
       <span aria-hidden="true" style={{ width: tile, height: tile, borderRadius: tile / 2, background: c.bg, color: c.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><CatGlyph name={name} tone={t} size={tile === 32 ? 15 : 16} /></span>
       <span style={{ display: 'flex', flexDirection: 'column', gap }}>
-        <span style={{ fontWeight: 700, fontSize: 14 }}>{name}</span>
+        <span style={{ fontWeight: 500, fontSize: 14 }}>{name}</span>
         <div style={{ height: 6, borderRadius: 99, background: 'var(--track)', overflow: 'hidden' }}><div style={{ width: `${Math.round(Math.max(0, Math.min(1, ratio)) * 100)}%`, height: '100%', borderRadius: 99, background: c.fg }} /></div>
       </span>
-      <span style={{ fontWeight: 700 }}>{money(total)}</span>
+      <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{money(total)}</span>
     </div>
   )
 }
@@ -130,8 +130,8 @@ export function CatBar({ name, total, ratio, tile = 32, pad = '7px 0', gap = 5 }
 export function CardHead({ title, link, onLink }: { title: ReactNode; link?: ReactNode; onLink?: () => void }) {
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: 0 }}>
-      <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>{title}</h2>
-      {link && <button type="button" onClick={onLink} style={{ border: 0, background: 'transparent', padding: 0, fontSize: 13, color: C.accentText, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{link}</button>}
+      <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>{title}</h2>
+      {link && <button type="button" onClick={onLink} style={{ border: 0, background: 'transparent', padding: 0, fontSize: 13, color: C.accentText, fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit' }}>{link}</button>}
     </div>
   )
 }

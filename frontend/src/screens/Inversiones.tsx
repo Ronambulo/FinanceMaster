@@ -42,9 +42,9 @@ export default function Inversiones() {
     </>
   )
   const tile = (label: string, v: number, tone = false) => (
-    <div style={{ background: C.field, borderRadius: 16, padding: '10px 12px', minWidth: 0 }}>
-      <span style={{ display: 'block', fontSize: 12, fontWeight: 700, color: C.muted }}>{label}</span>
-      <span style={{ display: 'block', fontSize: 16, fontWeight: 800, marginTop: 2, whiteSpace: 'nowrap', color: tone ? (v >= 0 ? C.green : C.red) : C.text }}>
+    <div style={{ background: C.field, borderRadius: 16, padding: '12px 12px', minWidth: 0 }}>
+      <span style={{ display: 'block', fontSize: 12, fontWeight: 500, color: C.muted }}>{label}</span>
+      <span style={{ display: 'block', fontSize: 16, fontWeight: 600, marginTop: 2, whiteSpace: 'nowrap', color: tone ? (v >= 0 ? C.green : C.red) : C.text }}>
         {money(v, { sign: tone, decimals: 0 })}
       </span>
     </div>
@@ -52,9 +52,9 @@ export default function Inversiones() {
 
   const hero = (
     <section style={{ ...card, margin: pc ? 0 : `16px ${m}px 0`, borderRadius: 28, padding: pc ? '22px 24px' : '18px 20px', display: 'flex', flexDirection: 'column' }}>
-      <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 600 }}>Valor de la cartera</p>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: pc ? 40 : 34, fontWeight: 800, letterSpacing: '-0.03em' }}>{money(value, { euro: true })}</span>
+      <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 500 }}>Valor de la cartera</p>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <span style={{ fontSize: pc ? 40 : 34, fontWeight: 600, letterSpacing: '-0.03em' }}>{money(value, { euro: true })}</span>
         {ret != null && <Pill tone={ret >= 0 ? 'green' : 'red'}>{pctText(ret)}</Pill>}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: pc ? 10 : 8, marginTop: pc ? 'auto' : 14, paddingTop: pc ? 18 : 0 }}>
@@ -93,13 +93,13 @@ export default function Inversiones() {
       {mix.map(s => <Chip key={s.kind} active={kind === s.kind} onClick={() => setKind(kind === s.kind ? null : s.kind)}>{ASSET_LABEL[s.kind]}</Chip>)}
     </div>
   )
-  const none = shown.length === 0 && <p style={{ color: C.muted, fontWeight: 600, margin: '14px 0' }}>Sin posiciones abiertas</p>
+  const none = shown.length === 0 && <p style={{ color: C.muted, fontWeight: 500, margin: '16px 0' }}>Sin posiciones abiertas</p>
   // En PC, tabla con todas las cifras de cada posición
   const COLS = '40px minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 76px'
   const num: CSSProperties = { textAlign: 'right', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }
   const table = (
     <Section style={{ margin: 0 }} pad="6px 18px">
-      <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: COLS, gap: 12, padding: '10px 0 8px', fontSize: 12, fontWeight: 700, color: C.muted }}>
+      <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: COLS, gap: 12, padding: '12px 0 8px', fontSize: 12, fontWeight: 500, color: C.muted }}>
         <span /><span>Posición</span><span style={num}>Cantidad</span><span style={num}>Precio medio</span><span style={num}>Precio</span><span style={num}>Valor</span><span style={num}>Rentab.</span>
       </div>
       {none}
@@ -109,17 +109,17 @@ export default function Inversiones() {
           <div key={p.symbol + (p.manual_id ?? '')}>
             <Divider margin="0" />
             <button type="button" onClick={() => setDetail(p)}
-              style={{ width: '100%', display: 'grid', gridTemplateColumns: COLS, gap: 12, alignItems: 'center', padding: '10px 0', border: 0, background: 'transparent', color: C.text, font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
+              style={{ width: '100%', display: 'grid', gridTemplateColumns: COLS, gap: 12, alignItems: 'center', padding: '12px 0', border: 0, background: 'transparent', color: C.text, font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
               <TickerTile p={p} />
               <span style={{ minWidth: 0 }}>
-                <span style={{ display: 'block', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name || p.symbol}</span>
-                <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 600 }}>{ASSET_LABEL[positionKind(p)]}</span>
+                <span style={{ display: 'block', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name || p.symbol}</span>
+                <span style={{ display: 'block', fontSize: 12, color: C.muted, fontWeight: 400 }}>{ASSET_LABEL[positionKind(p)]}</span>
               </span>
-              <span style={{ ...num, color: C.muted, fontWeight: 600 }}>{sharesLabel(p.shares, positionKind(p))}</span>
+              <span style={{ ...num, color: C.muted, fontWeight: 500 }}>{sharesLabel(p.shares, positionKind(p))}</span>
               <span style={{ ...num, fontWeight: 600 }}>{money(p.avg_buy_price)}</span>
               <span style={{ ...num, fontWeight: 600 }}>{p.current_price != null ? money(p.current_price) : '—'}</span>
-              <span style={{ ...num, fontWeight: 800 }}>{money(p.market_value ?? p.total_invested)}</span>
-              <span style={{ ...num, fontWeight: 800, color: pct == null ? C.muted : pct >= 0 ? C.green : C.red }}>{pct != null ? pctText(pct) : '—'}</span>
+              <span style={{ ...num, fontWeight: 600 }}>{money(p.market_value ?? p.total_invested)}</span>
+              <span style={{ ...num, fontWeight: 500, color: pct == null ? C.muted : pct >= 0 ? C.green : C.red }}>{pct != null ? pctText(pct) : '—'}</span>
             </button>
           </div>
         )

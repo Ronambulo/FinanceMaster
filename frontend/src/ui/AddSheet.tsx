@@ -25,7 +25,7 @@ function writeLast(s: string) {
 }
 const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return isoDay(d) }
 
-const chip = { height: 36, border: 0, borderRadius: 99, background: C.field, color: C.text, font: `700 13px ${FONT}`, display: 'inline-flex', alignItems: 'center', gap: 7, whiteSpace: 'nowrap', cursor: 'pointer', flex: 'none' } as const
+const chip = { height: 36, border: 0, borderRadius: 99, background: C.field, color: C.text, font: `500 13px ${FONT}`, display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', cursor: 'pointer', flex: 'none' } as const
 
 /** Hoja global; se monta una vez junto a los avisos. */
 export function AddSheet() {
@@ -124,12 +124,12 @@ function AddForm({ initial, onClose }: { initial: TxKind; onClose: () => void })
         <input ref={amountRef} inputMode="decimal" enterKeyHint="done" autoComplete="off" placeholder="0" value={amount}
           onChange={e => setAmount(cleanAmount(e.target.value))}
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); save() } }}
-          style={{ width: `${Math.max(amount.length, 1) + 0.6}ch`, maxWidth: '78%', border: 0, background: 'transparent', color: C.text, font: `800 54px ${FONT}`, letterSpacing: '-0.04em', textAlign: 'center', outline: 'none', caretColor: 'var(--c-b3aeff)', padding: 0, lineHeight: 1.1 }} />
-        <span style={{ fontSize: 34, fontWeight: 800, color: C.muted, marginLeft: 4 }}>{cur()}</span>
+          style={{ width: `${Math.max(amount.length, 1) + 0.6}ch`, maxWidth: '78%', border: 0, background: 'transparent', color: C.text, font: `600 54px ${FONT}`, letterSpacing: '-0.04em', textAlign: 'center', outline: 'none', caretColor: 'var(--c-b3aeff)', padding: 0, lineHeight: 1.1 }} />
+        <span style={{ fontSize: 34, fontWeight: 500, color: C.muted, marginLeft: 4 }}>{cur()}</span>
       </label>
 
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
-        <button type="button" onClick={() => setSub('when')} style={{ ...chip, padding: '0 14px 0 11px', background: C.soft, color: C.accentText, fontWeight: 800 }}>
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
+        <button type="button" onClick={() => setSub('when')} style={{ ...chip, padding: '0 14px 0 11px', background: C.soft, color: C.accentText, fontWeight: 600 }}>
           <Icon name="calendar" size={16} />{chipDate(date, new Date())} · {time}
         </button>
         {kind !== 'transfer' && (
@@ -152,13 +152,13 @@ function AddForm({ initial, onClose }: { initial: TxKind; onClose: () => void })
           </button>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '6px 4px', marginTop: 18 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '6px 4px', marginTop: 20 }}>
           {shown.map(c => {
             const on = cat?.id === c.id
             return (
               <button key={c.id} type="button" aria-pressed={on} onClick={() => setCatId(c.id)} style={tileBtn}>
                 <CatTile name={c.name} type={c.type} size={46} icon={22} style={on ? { boxShadow: `0 0 0 2px ${C.pop}, 0 0 0 4px var(--c-5b52f0)` } : undefined} />
-                <span style={{ ...tileText, color: on ? C.text : C.muted, fontWeight: on ? 800 : 700 }}>{c.name}</span>
+                <span style={{ ...tileText, color: on ? C.text : C.muted, fontWeight: on ? 600 : 500 }}>{c.name}</span>
               </button>
             )
           })}
@@ -194,7 +194,7 @@ function AddForm({ initial, onClose }: { initial: TxKind; onClose: () => void })
   )
 }
 
-const tileBtn = { border: 0, background: 'transparent', color: C.text, padding: '4px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, cursor: 'pointer', minWidth: 0, font: 'inherit' } as const
+const tileBtn = { border: 0, background: 'transparent', color: C.text, padding: '4px 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, cursor: 'pointer', minWidth: 0, font: 'inherit' } as const
 const tileText = { fontSize: 11.5, lineHeight: 1.2, textAlign: 'center', maxWidth: '100%', overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' } as const
 
 /** Hoja de fecha y hora: atajos de día y los selectores del sistema. */
@@ -209,17 +209,17 @@ function WhenSheet({ date, time, onDone, onClose }: { date: string; time: string
           const on = d === v
           return (
             <button key={l} type="button" aria-pressed={on} onClick={() => setD(v)}
-              style={{ height: 44, border: 0, borderRadius: 14, background: on ? C.soft : C.field, color: on ? C.accentText : C.text, boxShadow: on ? 'inset 0 0 0 2px var(--c-5b52f0)' : 'none', font: `${on ? 800 : 700} 14px ${FONT}`, cursor: 'pointer' }}>{l}</button>
+              style={{ height: 44, border: 0, borderRadius: 14, background: on ? C.soft : C.field, color: on ? C.accentText : C.text, boxShadow: on ? 'inset 0 0 0 2px var(--c-5b52f0)' : 'none', font: `${on ? 600 : 500} 14px ${FONT}`, cursor: 'pointer' }}>{l}</button>
           )
         })}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 10, marginTop: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 12, marginTop: 16 }}>
         <Field label="Fecha" id="add-fecha" type="date" icon="calendar" value={d} max={daysAgo(0)} onChange={e => e.target.value && setD(e.target.value)} style={{ margin: 0 }} />
         <Field label="Hora" id="add-hora" type="time" icon="history-record" value={t} onChange={e => e.target.value && setT(e.target.value)} style={{ margin: 0 }} />
       </div>
       <button type="button" onClick={() => { setD(daysAgo(0)); setT(clockTime()) }}
-        style={{ margin: '8px 0 0', height: 40, border: 0, background: 'transparent', color: C.accentText, font: `800 14px ${FONT}`, padding: '0 4px', cursor: 'pointer' }}>Usar la hora actual</button>
-      <Btn height={56} onClick={() => onDone(d, t)} style={{ marginTop: 10 }}>Listo</Btn>
+        style={{ margin: '8px 0 0', height: 40, border: 0, background: 'transparent', color: C.accentText, font: `600 14px ${FONT}`, padding: '0 4px', cursor: 'pointer' }}>Usar la hora actual</button>
+      <Btn height={56} onClick={() => onDone(d, t)} style={{ marginTop: 12 }}>Listo</Btn>
     </Sheet>
   )
 }
@@ -229,10 +229,10 @@ function AccountRow({ title, lead, name, balance, onClick }: { title: string; le
     <button type="button" onClick={onClick} style={{ height: 62, boxSizing: 'border-box', border: 0, borderRadius: 18, background: C.field, display: 'flex', alignItems: 'center', gap: 12, padding: '0 14px 0 10px', color: C.text, font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
       {lead ?? <span style={{ width: 40, height: 40, borderRadius: 12, background: C.card }} />}
       <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: C.muted }}>{title}</span>
-        <span style={{ fontSize: 15, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
+        <span style={{ fontSize: 12, fontWeight: 500, color: C.muted }}>{title}</span>
+        <span style={{ fontSize: 15, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
       </span>
-      <span style={{ fontSize: 14, fontWeight: 700, color: C.muted }}>{balance}</span>
+      <span style={{ fontSize: 14, fontWeight: 500, color: C.muted }}>{balance}</span>
     </button>
   )
 }
