@@ -21,6 +21,8 @@ def list_recurring(
         .order_by(models.RecurringGroup.next_expected_date)
         .all()
     )
+    from ..services.subscriptions import changes
+    pending = changes(db, current_user.id)
     result = []
     for g in groups:
         group_txs = db.query(models.Transaction).filter(
@@ -37,8 +39,21 @@ def list_recurring(
         out = schemas.RecurringGroupOut.model_validate(g)
         out.transaction_count = len(group_txs)
         out.amount_options = sorted(amount_counts.values(), key=lambda a: a["last_date"], reverse=True)
+        if g.id in pending:
+            out.change = schemas.RecurringChange(**pending[g.id])
         result.append(out)
     return result
+
+
+@router.post("/{group_id}/ack-change")
+def ack_change(
+    group_id: int,
+    current_user: models.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Marca como visto el cambio de precio o el cargo que falta."""
+    from ..services.subscriptions import acknowledge
+    return {"ok": acknowledge(db, current_user.id, group_id)}
 
 
 @router.post("/from-transaction", response_model=schemas.RecurringGroupOut)

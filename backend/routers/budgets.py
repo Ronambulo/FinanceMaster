@@ -27,6 +27,50 @@ def _month_range(month_str: str):
     return start, end - timedelta(days=1)
 
 
+def _spending(db: Session, user_id: int, start: date, end: date) -> dict:
+    """Gasto por categoría entre dos fechas (sin internos ni excluidos)."""
+    net_amount = func.coalesce(models.Transaction.effective_amount, models.Transaction.amount)
+    rows = (
+        db.query(
+            models.Transaction.category_id,
+            func.sum(func.abs(net_amount)).label("total"),
+        )
+        .filter(
+            models.Transaction.user_id == user_id,
+            models.Transaction.account_category == "CASH",
+            models.Transaction.is_internal_transfer == False,
+            models.Transaction.exclude_from_stats == False,
+            models.Transaction.type.in_(EXPENSE_TYPES),
+            models.Transaction.date >= start,
+            models.Transaction.date <= end,
+        )
+        .group_by(models.Transaction.category_id)
+        .all()
+    )
+    return {r.category_id: round(r.total, 2) for r in rows}
+
+
+def _carryover(db: Session, user: models.User, budgets: list, start: date) -> dict:
+    """Lo que sobró (+) o se pasó (-) cada presupuesto recurrente en los ciclos
+    cerrados anteriores a `start`, sumado. Cuenta desde el primer ciclo que empieza
+    después de crear el presupuesto, así el ciclo a medias de la creación no suma."""
+    if not budgets:
+        return {}
+    from ..services import cycles as cyc
+    prior = [c for c in cyc.cycles(db, user, start) if c.end < start]
+    out: dict = {}
+    for c in prior:
+        alive = [b for b in budgets if b.created_at is None or b.created_at.date() <= c.start]
+        if not alive:
+            continue
+        spent = _spending(db, user.id, c.start, c.end)
+        days = (c.end - c.start).days + 1
+        for b in alive:
+            left = b.amount * days / 30 - spent.get(b.category_id, 0.0)
+            out[b.id] = out.get(b.id, 0.0) + left
+    return {k: round(v, 2) for k, v in out.items()}
+
+
 # ── CRUD ─────────────────────────────────────────────────────────────────────
 
 @router.get("", response_model=List[schemas.BudgetOut])
@@ -126,26 +170,8 @@ def budget_status(
         .all()
     )
 
-    # Actual spending per category for the month (excluding excluded/internal txs)
-    net_amount = func.coalesce(models.Transaction.effective_amount, models.Transaction.amount)
-    spending_rows = (
-        db.query(
-            models.Transaction.category_id,
-            func.sum(func.abs(net_amount)).label("total"),
-        )
-        .filter(
-            models.Transaction.user_id == current_user.id,
-            models.Transaction.account_category == "CASH",
-            models.Transaction.is_internal_transfer == False,
-            models.Transaction.exclude_from_stats == False,
-            models.Transaction.type.in_(EXPENSE_TYPES),
-            models.Transaction.date >= start,
-            models.Transaction.date <= end,
-        )
-        .group_by(models.Transaction.category_id)
-        .all()
-    )
-    spending: dict[Optional[int], float] = {row.category_id: round(row.total, 2) for row in spending_rows}
+    spending = _spending(db, current_user.id, start, end)
+    carry = _carryover(db, current_user, [b for b in budgets if b.is_recurring], start)
 
     result = []
     for b in budgets:
@@ -153,15 +179,24 @@ def budget_status(
         spent = spending.get(b.category_id, 0.0)
         # Prorate monthly budget amount to the actual cycle length
         prorated = round(b.amount * cycle_days / 30, 2)
-        remaining = round(prorated - spent, 2)
-        pct = round((spent / prorated) * 100, 1) if prorated > 0 else 0.0
+        carried = carry.get(b.id, 0.0)
+        available = round(prorated + carried, 2)
+        remaining = round(available - spent, 2)
+        if available > 0:
+            pct = round((spent / available) * 100, 1)
+        else:
+            # Lo arrastrado ya se come todo el ciclo: va pasado desde el primer día.
+            pct = round(100 + (spent / prorated) * 100, 1) if prorated > 0 else 100.0
         result.append(schemas.BudgetStatus(
             budget_id=b.id,
             category_id=b.category_id,
             category_name=cat.name if cat else "Sin categoría",
             category_color=cat.color if cat else "#94a3b8",
             category_icon=cat.icon if cat else "💰",
-            budgeted=prorated,
+            amount=b.amount,
+            limit=prorated,
+            carryover=carried,
+            budgeted=max(0.0, available),  # un exceso mayor que el límite deja 0, no un límite negativo
             spent=spent,
             remaining=remaining,
             pct_used=pct,

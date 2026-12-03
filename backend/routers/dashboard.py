@@ -767,3 +767,105 @@ def cycle_close(
                      "saved": round(p_income - p_spent, 2)},
         "top_rises": top,
     }
+
+
+# ── Resumen del periodo en formato historia (tipo "Wrapped") ────────────────
+
+_WEEKDAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+
+
+@router.get("/wrapped")
+def wrapped(
+    start: Optional[date] = None,
+    end: Optional[date] = None,
+    current_user: models.User = Depends(auth.get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Datos curiosos de un periodo cerrado (por defecto, el anterior al actual)."""
+    from ..services import cycles as cyc
+    from ..services.merchants import merchant_info
+    if start is None or end is None:
+        prev = cyc.previous_cycle(db, current_user)
+        if not prev:
+            raise HTTPException(404, "Aún no hay un periodo cerrado")
+        start, end = prev.start, prev.end
+    if end < start or (end - start).days > 120:
+        raise HTTPException(400, "Periodo no válido")
+
+    close = cycle_close(start=start, end=end, current_user=current_user, db=db)
+    T = models.Transaction
+    txs = db.query(T).filter(
+        T.user_id == current_user.id,
+        T.account_category == "CASH",
+        T.is_internal_transfer == False,  # noqa: E712
+        T.exclude_from_stats == False,  # noqa: E712
+        T.type.in_(EXPENSE_TYPES),
+        T.date >= start,
+        T.date <= end,
+    ).all()
+
+    def amt(t) -> float:
+        return abs(t.effective_amount if t.effective_amount is not None else t.amount)
+
+    expenses = [t for t in txs if amt(t) > 0]
+    days = (end - start).days + 1
+
+    # Categorías
+    by_cat: dict = {}
+    for t in expenses:
+        by_cat[t.category_id] = by_cat.get(t.category_id, 0.0) + amt(t)
+    cats = []
+    for cid, total in sorted(by_cat.items(), key=lambda kv: kv[1], reverse=True)[:5]:
+        c = db.get(models.Category, cid) if cid else None
+        cats.append({"category_id": cid, "name": c.name if c else "Sin categoría",
+                     "icon": c.icon if c else None, "color": c.color if c else "#94a3b8",
+                     "amount": round(total, 2),
+                     "pct": round(total / close["spent"] * 100, 1) if close["spent"] else 0})
+
+    # Comercios: solo pagos con tarjeta (un Bizum a una persona no es un comercio).
+    cards = [t for t in expenses if t.type.startswith("CARD_")]
+    merchants: dict = {}
+    for t in cards:
+        info = merchant_info(t.name or t.description)
+        if not info:
+            continue
+        m = merchants.setdefault(info["key"], {"merchant": info, "name": info["name"], "amount": 0.0, "count": 0})
+        m["amount"] += amt(t)
+        m["count"] += 1
+    by_amount = sorted(merchants.values(), key=lambda m: m["amount"], reverse=True)
+    by_count = sorted(merchants.values(), key=lambda m: (m["count"], m["amount"]), reverse=True)
+    for m in merchants.values():
+        m["amount"] = round(m["amount"], 2)
+
+    # Comercios nuevos: sin ningún gasto antes del periodo.
+    seen_before = set()
+    for (name, desc) in db.query(T.name, T.description).filter(
+            T.user_id == current_user.id, T.type.in_(EXPENSE_TYPES), T.date < start).distinct().all():
+        info = merchant_info(name or desc)
+        if info:
+            seen_before.add(info["key"])
+    new_merchants = [k for k in merchants if k not in seen_before]
+
+    biggest = max(cards, key=amt, default=None)
+    spend_days = {t.date for t in expenses}
+    by_wd = [0.0] * 7
+    for t in expenses:
+        by_wd[t.date.weekday()] += amt(t)
+    top_wd = max(range(7), key=lambda i: by_wd[i]) if expenses else None
+
+    return {
+        **close,
+        "count": len(expenses),
+        "days": days,
+        "per_day": round(close["spent"] / days, 2) if days else 0,
+        "no_spend_days": sum(1 for i in range(days) if start + timedelta(days=i) not in spend_days and start + timedelta(days=i) <= date.today()),
+        "top_categories": cats,
+        "top_merchant": by_amount[0] if by_amount else None,
+        "frequent_merchant": by_count[0] if by_count and by_count[0]["count"] > 1 else None,
+        "merchant_count": len(merchants),
+        "new_merchants": len(new_merchants),
+        "biggest": {"name": (merchant_info(biggest.name or biggest.description) or {}).get("name") or biggest.name or "Gasto",
+                    "merchant": merchant_info(biggest.name or biggest.description),
+                    "amount": round(amt(biggest), 2), "date": biggest.date} if biggest else None,
+        "top_weekday": {"name": _WEEKDAYS[top_wd], "amount": round(by_wd[top_wd], 2)} if top_wd is not None else None,
+    }

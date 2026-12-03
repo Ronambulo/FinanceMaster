@@ -316,6 +316,13 @@ class AmountOption(BaseModel):
     count: int
     last_date: date
 
+class RecurringChange(BaseModel):
+    kind: str  # up | down | missed
+    amount: float
+    previous: Optional[float] = None
+    date: DateType
+    last_date: DateType
+
 class RecurringGroupOut(BaseModel):
     id: int
     normalized_name: str
@@ -331,6 +338,7 @@ class RecurringGroupOut(BaseModel):
     transaction_count: int = 0
     amount_options: List[AmountOption] = []
     merchant: Optional[MerchantOut] = None
+    change: Optional[RecurringChange] = None
     model_config = {"from_attributes": True}
 
 class RecurringGroupUpdate(BaseModel):
@@ -588,7 +596,10 @@ class BudgetStatus(BaseModel):
     category_name: str
     category_color: str
     category_icon: str
-    budgeted: float
+    amount: float = 0.0     # límite mensual tal cual se guardó
+    limit: float = 0.0      # límite prorrateado a este ciclo, sin arrastre
+    carryover: float = 0.0  # sobrante (+) o exceso (-) de ciclos anteriores
+    budgeted: float         # disponible este ciclo: límite prorrateado + arrastre
     spent: float
     remaining: float
     pct_used: float  # 0–100+

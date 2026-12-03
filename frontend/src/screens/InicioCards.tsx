@@ -178,3 +178,19 @@ export function CustomizeLink({ onClick, children }: { onClick: () => void; chil
     </button>
   )
 }
+
+/** Durante la primera semana del periodo, acceso al resumen del mes que acaba de cerrar. */
+export function WrappedBanner({ pc, start }: { pc?: boolean; start: string }) {
+  const begin = new Date(`${start}T12:00:00`)
+  const days = Math.floor((Date.now() - begin.getTime()) / 86400000)
+  if (!start || isNaN(days) || days < 0 || days > 7) return null
+  const month = new Date(begin.getTime() - 15 * 86400000).toLocaleDateString('es-ES', { month: 'long' })
+  return (
+    <Link to="/resumen" style={{ ...cardBox(pc), ...(pc ? { gridColumn: '1 / -1' } : {}), display: 'flex', alignItems: 'center', gap: 14, color: '#fff',
+      background: 'linear-gradient(120deg, #5b4ff0 0%, #9b5cf6 50%, #e0457b 100%)', boxShadow: 'none' }}>
+      <span style={{ width: 44, height: 44, borderRadius: 14, background: 'rgba(255,255,255,.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon name="sparkle" size={22} /></span>
+      <span style={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: 17 }}>Tu {month} en resumen</span>
+      <span style={{ display: 'flex' }}><Icon name="chev-r" size={20} /></span>
+    </Link>
+  )
+}

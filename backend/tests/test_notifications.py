@@ -143,7 +143,7 @@ def test_payroll_notification_links_to_closed_cycle(user_client, db, sent):
     u = _user(db, uid)
     assert alerts.payroll_check(db, u, today=date(2026, 11, 28)) is True
     assert sent[-1]["title"] == "Nómina recibida · 1.850 €"
-    assert sent[-1]["url"] == "/cierre?start=2026-10-28&end=2026-11-26"
+    assert sent[-1]["url"] == "/resumen?start=2026-10-28&end=2026-11-26"
     assert alerts.payroll_check(db, u, today=date(2026, 11, 28)) is False
     # Una nómina vieja no avisa
     assert alerts.payroll_check(db, u, today=date(2026, 12, 15)) is False

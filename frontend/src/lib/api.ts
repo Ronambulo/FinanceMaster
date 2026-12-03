@@ -214,11 +214,22 @@ export const dashApi = {
     request<{ ok: boolean }>('/dashboard/insights/refresh', { method: 'POST' }),
   cycleClose: (start: string, end: string) =>
     request<CycleClose>(`/dashboard/cycle-close?start=${start}&end=${end}`),
+  wrapped: (start?: string, end?: string) =>
+    request<Wrapped>(start && end ? `/dashboard/wrapped?start=${start}&end=${end}` : '/dashboard/wrapped'),
 }
 
 export interface CycleFigures { start: string; end: string; income: number; spent: number; saved: number }
 export interface CycleRise { category_id: number | null; name: string; icon: string | null; color: string; amount: number; previous: number; diff: number }
 export interface CycleClose extends CycleFigures { previous: CycleFigures; top_rises: CycleRise[] }
+export interface WrappedCategory { category_id: number | null; name: string; icon: string | null; color: string; amount: number; pct: number }
+export interface WrappedMerchant { merchant: Merchant | null; name: string; amount: number; count: number }
+export interface Wrapped extends CycleClose {
+  count: number; days: number; per_day: number; no_spend_days: number
+  top_categories: WrappedCategory[]; top_merchant: WrappedMerchant | null; frequent_merchant: WrappedMerchant | null
+  merchant_count: number; new_merchants: number
+  biggest: { name: string; merchant: Merchant | null; amount: number; date: string } | null
+  top_weekday: { name: string; amount: number } | null
+}
 
 // Notificaciones push
 export const pushApi = {
@@ -282,6 +293,7 @@ export const recurringApi = {
   update: (id: number, data: Partial<RecurringGroup>) =>
     request<RecurringGroup>(`/recurring/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   delete: (id: number) => request<void>(`/recurring/${id}`, { method: 'DELETE' }),
+  ackChange: (id: number) => request<{ ok: boolean }>(`/recurring/${id}/ack-change`, { method: 'POST' }),
 }
 
 // Debts
@@ -397,7 +409,8 @@ export interface ImportPreview {
   skipped: string[]
 }
 export interface AmountOption { amount: number; count: number; last_date: string }
-export interface RecurringGroup { id: number; normalized_name: string; display_name: string; avg_amount: number | null; amount_is_manual: boolean; period_days: number | null; category_id: number | null; category: Category | null; next_expected_date: string | null; is_active: boolean; is_dismissed?: boolean | null; transaction_count: number; amount_options: AmountOption[]; merchant?: Merchant | null }
+export interface RecurringGroup { id: number; normalized_name: string; display_name: string; avg_amount: number | null; amount_is_manual: boolean; period_days: number | null; category_id: number | null; category: Category | null; next_expected_date: string | null; is_active: boolean; is_dismissed?: boolean | null; transaction_count: number; amount_options: AmountOption[]; merchant?: Merchant | null; change?: RecurringChange | null }
+export interface RecurringChange { kind: 'up' | 'down' | 'missed'; amount: number; previous: number | null; date: string; last_date: string }
 export interface Debt { id: number; name: string; description: string | null; total_amount: number; direction: 'I_OWE' | 'OWED_TO_ME'; due_date: string | null; is_settled: boolean; paid_amount: number; remaining_amount: number; payments: DebtPayment[] }
 export interface DebtPayment { id: number; amount: number; payment_date: string; transaction_id: number | null; note: string | null }
 export interface Goal { id: number; name: string; type: 'PERCENT' | 'EURO_TARGET'; target_amount: number | null; target_percent: number | null; category: string | null; deadline: string | null; current_amount: number; is_active: boolean; progress_pct: number; auto_mode?: 'amount' | 'percent' | 'off' | null; auto_value?: number | null }
@@ -415,7 +428,7 @@ export interface PortfolioPerformance { total_invested: number; total_realized_p
 export interface PricePoint { date: string; close: number }
 export interface PriceHistory { symbol: string; points: PricePoint[] }
 export interface Budget { id: number; category_id: number | null; category: Category | null; amount: number; month: string | null; is_recurring: boolean }
-export interface BudgetStatus { budget_id: number; category_id: number | null; category_name: string; category_color: string; category_icon: string; budgeted: number; spent: number; remaining: number; pct_used: number }
+export interface BudgetStatus { budget_id: number; category_id: number | null; category_name: string; category_color: string; category_icon: string; amount?: number; limit?: number; carryover?: number; budgeted: number; spent: number; remaining: number; pct_used: number }
 export interface MonthlyDetailRow { id: number; date: string; name: string | null; category_id: number | null; category_name: string; category_color: string; category_icon: string; amount: number; exclude_from_stats: boolean; recurring_group_id: number | null }
 export interface MonthlyInvestmentSummary { invested: number; count: number }
 export interface AccountBalance { source: string; label: string; balance: number; count: number; last_date: string | null; tx_count?: number }

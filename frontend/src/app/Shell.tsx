@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Icon, type AnyIcon } from '@/ui/Icon'
 import { C, FONT, RoundBtn, Avatar, Btn } from '@/ui/kit'
 import { Boundary } from '@/ui/Boundary'
+import { GlobalFileDrop } from '@/app/FileDrop'
 import { hintSeen, markHint } from '@/lib/hints'
 import { createPull, gapToBar, usePullOpen, useSwipeDismiss, type Pull } from '@/ui/drag'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -503,12 +504,13 @@ export function AppLayout({ children, bare }: { children: ReactNode; bare?: bool
         <Sidebar />
         <main style={{ flex: 1, minWidth: 0, boxSizing: 'border-box', padding: '28px 32px' }}><Boundary resetKey={loc.pathname}>{children}</Boundary></main>
         <Palette open={pal} onClose={() => setPal(false)} />
+        <GlobalFileDrop />
       </div>
     )
   }
-  return <MobileShell bare={bare} resetKey={loc.pathname} onMore={() => setMore(true)} canMore={moreItems.length > 0 && !ultra && !more}
+  return <><GlobalFileDrop /><MobileShell bare={bare} resetKey={loc.pathname} onMore={() => setMore(true)} canMore={moreItems.length > 0 && !ultra && !more}
     navPull={pull} onPeek={() => setPeek(true)} navHidden={peek || more}
-    menu={<MoreMenu open={more} peek={peek} pull={pull} onOpened={() => { setMore(true); setPeek(false) }} onCancel={() => setPeek(false)} onClose={() => setMore(false)} />}>{children}</MobileShell>
+    menu={<MoreMenu open={more} peek={peek} pull={pull} onOpened={() => { setMore(true); setPeek(false) }} onCancel={() => setPeek(false)} onClose={() => setMore(false)} />}>{children}</MobileShell></>
 }
 
 let autoConnectedFor: string | null = null

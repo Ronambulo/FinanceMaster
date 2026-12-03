@@ -7,16 +7,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   budgetApi, catApi, dashApi, debtApi, exportApi, goalApi, recurringApi, shareApi, txApi,
   type MonthlyDetailRow,
-  type BudgetStatus, type Category, type Debt, type Goal, type MonthlyTrend, type RecurringGroup,
+  type BudgetStatus, type Category, type Debt, type Goal, type MonthlyTrend, type RecurringGroup, type UpcomingRecurring,
 } from '@/lib/api'
 import { isModuleOn, type ModuleId } from '@/lib/preferences'
 import { usePreferencesStore } from '@/store/preferences'
 import { BROKERS, visibleAccounts } from '@/lib/accounts'
 import { categoriesFor, monthKey, parseAmount, shortDate } from '@/lib/movements'
 import {
-  TONE_COLORS, badges, bestMonth, budgetTone, budgetTotals, budgetsSummary, daysLeftInMonth, debtTotals, debtsSummary,
-  goalSub, goalTarget, goalsReserved, goalsSummary, lastGreenMonth, linePoints, longMonth, longestStreak, monthlySummary,
-  periodText, recurringMonthDays, recurringMonthly, recurringSummary, recurringWhen, savingsAverage, spendBars, spendChange, streakDays,
+  TONE_COLORS, badges, bestMonth, budgetTone, budgetTotals, daysLeftInMonth, debtTotals, debtsSummary,
+  goalSub, goalTarget, goalsReserved, lastGreenMonth, linePoints, longMonth, longestStreak, monthlySummary,
+  periodText, recurringMonthDays, recurringMonthly, recurringWhen, savingsAverage, streakDays,
 } from '@/lib/plan'
 import { PCHeader, useIsPC } from '@/app/Shell'
 import { usePayrollCycle } from '@/hooks/usePayrollCycle'
@@ -143,13 +143,19 @@ function useCycleTrend(n: number, enabled = true) {
   return { data, isLoading: payroll.loading || detail.isLoading }
 }
 
+/** Último día del mes natural de una fecha 'YYYY-MM-DD' (sin nómina, el periodo es el mes entero). */
+function monthEnd(iso: string): string {
+  const [y, m] = iso.split('-').map(Number)
+  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10)
+}
+
 /** Estado de los presupuestos del ciclo de nómina actual. */
 function useBudgetStatus(enabled = true) {
   const payroll = usePayrollCycle(0)
   // El ciclo abierto acaba en hoy + 45 días; para prorratear el límite se usa su fin estimado.
   const from = payroll.periodStart
   // Si la nómina se retrasa, hoy ya pasó el fin estimado: no dejar fuera los últimos movimientos.
-  const est = payroll.cycles.length ? cycleEstimatedEnd(payroll.cycles, payroll.selectedCycleIdx) : payroll.periodEnd
+  const est = payroll.cycles.length ? cycleEstimatedEnd(payroll.cycles, payroll.selectedCycleIdx) : monthEnd(payroll.periodStart)
   const today = new Date().toLocaleDateString('sv')
   const to = payroll.isLatestCycle && est && est < today ? today : est
   return useQuery({
@@ -159,14 +165,10 @@ function useBudgetStatus(enabled = true) {
   })
 }
 
-function usePlanData(months: number) {
+function usePlanData() {
   const prefs = usePreferencesStore(s => s.prefs)
   const on = (id: ModuleId) => isModuleOn(prefs, id)
-  // Hasta un año, por ciclos; la vista por años sigue usando meses naturales.
-  const byYear = months > 12
-  const cycleTrend = useCycleTrend(Math.min(months, 12), !byYear)
-  const yearTrend = useQuery({ queryKey: ['monthly-trend', months], queryFn: () => dashApi.monthlyTrend(months), enabled: byYear })
-  const trend = byYear ? yearTrend : cycleTrend
+  const trend = useCycleTrend(6, on('monthly'))
   const budgets = useBudgetStatus(on('budgets'))
   const upcoming = useQuery({ queryKey: ['upcoming', 30], queryFn: () => dashApi.upcoming(30), enabled: on('recurring') })
   const goals = useQuery({ queryKey: ['goals'], queryFn: goalApi.list, enabled: on('goals') })
@@ -174,109 +176,251 @@ function usePlanData(months: number) {
   const streak = useStreak(on('achievements'))
   const shares = useQuery({ queryKey: ['shares'], queryFn: shareApi.list, enabled: on('shared') })
   const w = usePeriodWords()
-  const today = new Date()
-  const tiles: Tile[] = [
-    { id: 'budgets' as const, to: '/presupuestos', icon: 'pie' as const, title: 'Presupuestos', sub: budgets.data ? budgetsSummary(budgets.data) : '' },
-    { id: 'recurring' as const, to: '/recurrentes', icon: 'repeat' as const, title: 'Recurrentes', sub: upcoming.data ? recurringSummary(upcoming.data, today) : '' },
-    { id: 'goals' as const, to: '/objetivos', icon: 'safe-open' as const, title: 'Objetivos', sub: goals.data ? goalsSummary(goals.data) : '' },
+  // Presupuestos, recurrentes y objetivos se ven enteros; el resto va en la lista de abajo.
+  const more: Tile[] = [
     { id: 'debts' as const, to: '/deudas', icon: 'receipt' as const, title: 'Deudas', sub: debts.data ? debtsSummary(debts.data) : '' },
     { id: 'monthly' as const, to: '/monthly', icon: 'calendar' as const, title: w.each, sub: trend.data ? monthlySummary(trend.data) : '' },
     { id: 'shared' as const, to: '/compartidos', icon: 'group' as const, title: 'Compartidos', sub: shares.data ? (shares.data.total_owed > 0 ? `Te deben ${fmt0(shares.data.total_owed)} ${curSym()}` : 'Todo saldado') : '' },
     { id: 'achievements' as const, to: '/logros', icon: 'trophy' as const, title: 'Logros', sub: streak.current > 0 ? `Racha de ${streak.current} ${streak.current === 1 ? 'día' : 'días'}` : 'Empieza tu racha' },
   ].filter(t => on(t.id))
-  return { trend, budgets, tiles, on }
+  return { budgets, upcoming, goals, more, on }
 }
 
-function Bars({ trend, height, radius, gap }: { trend: MonthlyTrend[]; height: number; radius: number; gap: number }) {
-  const money = useMoney()
-  const bars = spendBars(trend)
+/** Título de una tarjeta del resumen con su enlace a la pantalla completa. */
+function CardHead({ title, to, pc }: { title: string; to: string; pc?: boolean }) {
   return (
-    <div style={{ display: 'flex', gap, marginTop: height > 100 ? 16 : 14 }}>
-      {bars.map((b, i) => (
-        <span key={`${b.month}-${i}`} title={`${b.label}: ${money(b.value, { euro: true })}`} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-          <span style={{ width: '100%', height, display: 'flex', alignItems: 'flex-end' }}>
-            <span style={{ display: 'block', width: '100%', height: `${Math.max(4, Math.round(b.ratio * 100))}%`, borderRadius: radius, background: b.current ? 'var(--c-8b85ff)' : 'var(--track)' }} />
-          </span>
-          <span style={{ fontSize: 11, color: C.muted, fontWeight: 700 }}>{b.label}</span>
-        </span>
-      ))}
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
+      <h2 style={{ margin: 0, fontSize: pc ? 18 : 17, fontWeight: 800 }}>{title}</h2>
+      <Link to={to} style={{ fontSize: 13, fontWeight: 800, color: C.accentText, display: 'flex', alignItems: 'center', gap: 2, minHeight: 32 }}>
+        Ver todos<Icon name="chev-r" size={14} />
+      </Link>
     </div>
   )
 }
 
-function SpendCard({ trend, pc, title }: { trend: MonthlyTrend[]; pc?: boolean; title?: string }) {
-  const w = usePeriodWords()
-  title ??= `Gasto por ${w.unit}`
-  const change = spendChange(trend)
+/** Barra de un presupuesto con el arrastre a la vista: lo que se debe de ciclos anteriores
+ *  aparece rayado en rojo al principio (ya está "gastado"), y lo que sobra alarga la barra
+ *  con un tramo verde al final. */
+function CarryBar({ b, color, height }: { b: BudgetStatus; color: string; height: number }) {
+  const carry = b.carryover ?? 0
+  const base = Math.max(0, b.limit ?? b.budgeted - carry)
+  const owed = Math.max(0, -carry)
+  const extra = Math.max(0, carry)
+  const total = Math.max(base + extra, owed + b.spent, 1e-9)
+  // Lo que pasa del disponible (límite − deuda + extra) va rayado al final.
+  const over = Math.max(0, owed + b.spent - (base + extra))
+  const inLimit = b.spent - over
+  const w = (n: number) => `${Math.min(100, (n / total) * 100)}%`
+  const hatch = `repeating-linear-gradient(-45deg, ${C.red} 0 2px, color-mix(in srgb, ${C.red} 22%, transparent) 2px 6px)`
+  const seg = (style: CSSProperties) => <span style={{ position: 'absolute', top: 0, bottom: 0, ...style }} />
   return (
-    <>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: 0 }}>
-        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>{title}</h2>
-        {change && <Pill tone={change.better ? 'green' : 'red'}>{change.text}</Pill>}
-      </div>
-      <Bars trend={trend} height={pc ? 150 : 90} radius={pc ? 10 : 8} gap={pc ? 12 : 10} />
-    </>
+    <span style={{ position: 'relative', display: 'block', height, borderRadius: 99, background: 'var(--track)', overflow: 'hidden' }}>
+      {extra > 0 && seg({ left: w(base), width: w(extra), background: `color-mix(in srgb, ${C.green} 26%, transparent)` })}
+      {owed > 0 && seg({ left: 0, width: w(owed), background: hatch })}
+      {inLimit > 0 && seg({ left: w(owed), width: w(inLimit), background: over > 0.005 ? C.red : color, borderRadius: over > 0.005 ? 0 : '0 99px 99px 0' })}
+      {over > 0.005 && seg({ right: 0, width: w(over), background: hatch, borderLeft: `2px solid ${C.card}` })}
+    </span>
   )
 }
 
-function TileCard({ t, pc }: { t: Tile; pc?: boolean }) {
-  const icon = <span style={{ width: 40, height: 40, borderRadius: 14, background: C.soft, color: C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name={t.icon} size={20} /></span>
-  if (pc) {
-    return (
-      <Link to={t.to} style={{ ...card, borderRadius: 22, padding: '16px 18px', color: C.text, display: 'block' }}>
-        {icon}
-        <span style={{ display: 'block', fontWeight: 800, marginTop: 12 }}>{t.title}</span>
-        <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{t.sub || ' '}</span>
-      </Link>
-    )
-  }
+function BudgetMini({ b, pc }: { b: BudgetStatus; pc?: boolean }) {
+  const t = catTone(b.category_name, 'expense')
+  const col = toneColors(t)
+  const over = b.pct_used > 100
+  const size = pc ? 36 : 34
   return (
-    <Link to={t.to} style={{ ...card, borderRadius: 22, padding: 16, display: 'flex', flexDirection: 'column', gap: 12, color: C.text }}>
-      {icon}
-      <span>
-        <span style={{ display: 'block', fontWeight: 800 }}>{t.title}</span>
-        <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{t.sub || ' '}</span>
+    <Link to="/presupuestos" style={{ display: 'grid', gridTemplateColumns: `${size}px minmax(0, 1fr)`, gap: 12, alignItems: 'center', padding: pc ? '12px 0' : '11px 0', color: C.text }}>
+      <span aria-hidden="true" style={{ width: size, height: size, borderRadius: size / 2, background: over ? 'var(--c-3a1a1e)' : col.bg, color: over ? C.red : col.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><CatGlyph name={b.category_name} tone={t} size={16} /></span>
+      <span style={{ display: 'flex', flexDirection: 'column', gap: 7, minWidth: 0 }}>
+        <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, gap: 8 }}>
+          <span style={{ fontWeight: 700, ...cellText }}>{b.category_name}</span>
+          <span style={{ fontWeight: 700, color: over ? C.red : C.muted, whiteSpace: 'nowrap' }}>{fmt0(b.spent)} de {fmt0(b.budgeted)} {curSym()}</span>
+        </span>
+        <CarryBar b={b} color={col.fg} height={8} />
       </span>
     </Link>
   )
 }
 
+function BudgetsCard({ list, loading, pc, onNew }: { list: BudgetStatus[] | undefined; loading: boolean; pc?: boolean; onNew: () => void }) {
+  const money = useMoney()
+  const payroll = usePayrollCycle(0)
+  // Los que más se acercan al límite, primero.
+  const sorted = useMemo(() => [...(list ?? [])].sort((a, b) => b.pct_used - a.pct_used), [list])
+  const tot = budgetTotals(sorted)
+  const pct = Math.round(tot.ratio * 100)
+  const left = payroll.cycles.length ? cycleDaysLeft(payroll.cycles, new Date()) : daysLeftInMonth(new Date())
+  const leftText = `Quedan ${left} ${left === 1 ? 'día' : 'días'}`
+  const ring = <Ring ratio={tot.ratio} size={pc ? 60 : 54} stroke={pc ? 7 : 6} color="var(--c-8b85ff)"><span style={{ fontSize: 13, fontWeight: 800 }}>{pct} %</span></Ring>
+  const stat = (label: string, value: ReactNode) => (
+    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', minWidth: 0 }}>
+      <span style={{ fontSize: 13, color: C.muted, fontWeight: 600 }}>{label}</span>
+      <span style={{ fontSize: 24, fontWeight: 800, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>{value}</span>
+    </div>
+  )
+  const newBtn = !pc && (
+    <Btn kind="secondary" icon="plus" height={44} onClick={onNew} style={{ margin: '4px 0 6px', background: C.field, boxShadow: 'none', fontSize: 14, padding: '0 16px 0 12px' }}>Nuevo presupuesto</Btn>
+  )
+  return (
+    <section style={{ ...card, padding: pc ? '20px 24px 14px' : '18px 18px 8px', ...(pc ? { flex: '999 1 560px', minWidth: 0 } : { margin: '14px 16px 0' }) }}>
+      <CardHead title="Presupuestos" to="/presupuestos" pc={pc} />
+      {loading ? <Skeleton h={pc ? 200 : 160} r={16} style={{ margin: '8px 0 12px' }} /> : sorted.length === 0 ? (
+        <>
+          <p style={{ margin: '4px 0 12px', color: C.muted, fontWeight: 600, fontSize: 14 }}>Pon un límite a lo que gastas en una categoría.</p>
+          {newBtn}
+        </>
+      ) : (
+        <>
+          {pc ? (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginTop: 10, paddingBottom: 16, borderBottom: `1px solid ${C.line}` }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                {ring}
+                {stat('Gastado', money(tot.spent, { euro: true, decimals: 0 }))}
+              </div>
+              {stat('Límite total', money(tot.budgeted, { euro: true, decimals: 0 }))}
+              {stat('Te quedan', money(Math.max(0, tot.budgeted - tot.spent), { euro: true, decimals: 0 }))}
+              {stat('Días restantes', left)}
+            </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 8, paddingBottom: 14, borderBottom: `1px solid ${C.line}` }}>
+              {ring}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
+                <span style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
+                  {money(tot.spent, { euro: true, decimals: 0 })} <span style={{ fontSize: 14, color: C.muted, fontWeight: 700 }}>de {money(tot.budgeted, { euro: true, decimals: 0 })}</span>
+                </span>
+                <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{leftText}</span>
+              </div>
+            </div>
+          )}
+          <div style={pc ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', columnGap: 32, marginTop: 6 } : undefined}>
+            {sorted.slice(0, pc ? 8 : 6).map(b => <BudgetMini key={b.budget_id} b={b} pc={pc} />)}
+          </div>
+          {newBtn}
+        </>
+      )}
+    </section>
+  )
+}
+
+/** "Hoy", "Mañana" o "Vie, 5 dic". */
+function chargeWhen(iso: string, today: Date): string {
+  const w = recurringWhen(iso, null, today)
+  if (w === 'Hoy' || w === 'Mañana') return w
+  const s = dayMonth(iso)
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+function ChargesCard({ list, loading, until, pc }: { list: UpcomingRecurring[] | undefined; loading: boolean; until: string | null; pc?: boolean }) {
+  const money = useMoney()
+  const w = usePeriodWords()
+  const today = new Date()
+  const dated = (list ?? []).filter(u => u.next_expected_date).sort((a, b) => a.next_expected_date!.localeCompare(b.next_expected_date!))
+  const pending = until ? dated.filter(u => u.next_expected_date!.slice(0, 10) <= until).reduce((a, u) => a + Math.abs(u.avg_amount ?? 0), 0) : null
+  return (
+    <section style={{ ...card, padding: pc ? '18px 22px 8px' : '18px 18px 8px', margin: pc ? 0 : '12px 16px 0' }}>
+      <CardHead title="Próximos cargos" to="/recurrentes" pc={pc} />
+      {loading ? <Skeleton h={130} r={16} style={{ margin: '8px 0 12px' }} /> : dated.length === 0 ? (
+        <p style={{ margin: '4px 0 12px', color: C.muted, fontWeight: 600, fontSize: 14 }}>Nada en los próximos 30 días</p>
+      ) : (
+        <>
+          {dated.slice(0, pc ? 4 : 3).map(u => (
+            <div key={u.id} style={{ display: 'grid', gridTemplateColumns: `${pc ? 38 : 40}px minmax(0, 1fr) auto`, gap: 12, alignItems: 'center', padding: pc ? '8px 0' : '10px 0' }}>
+              <MerchantTile name={u.display_name} merchant={u.merchant} category={u.category?.name} type={u.category?.type ?? 'expense'} size={pc ? 38 : 40} radius={pc ? 13 : 14} />
+              <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                <span style={{ fontWeight: 700, fontSize: pc ? 14 : 15, ...cellText }}>{u.display_name}</span>
+                <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{chargeWhen(u.next_expected_date!, today)}</span>
+              </span>
+              <span style={{ fontWeight: 700, fontSize: pc ? 14 : undefined, whiteSpace: 'nowrap' }}>{money(-Math.abs(u.avg_amount ?? 0))}</span>
+            </div>
+          ))}
+          {pending != null && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '12px 0 10px', borderTop: `1px solid ${C.line}`, marginTop: pc ? 4 : 2 }}>
+              <span style={{ fontSize: 13, color: C.muted, fontWeight: 600 }}>Queda por pagar {w.this}</span>
+              <span style={{ fontSize: 14, fontWeight: 800 }}>{money(pending, { euro: true })}</span>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+
+function GoalsCard({ list, loading, pc }: { list: Goal[] | undefined; loading: boolean; pc?: boolean }) {
+  const active = (list ?? []).filter(g => g.is_active)
+  const today = new Date()
+  return (
+    <section style={{ ...card, padding: pc ? '18px 22px 12px' : '18px 18px 16px', margin: pc ? 0 : '12px 16px 0' }}>
+      <CardHead title="Objetivos" to="/objetivos" pc={pc} />
+      {loading ? <Skeleton h={90} r={16} style={{ margin: '8px 0 4px' }} /> : active.length === 0 ? (
+        <p style={{ margin: '4px 0 0', color: C.muted, fontWeight: 600, fontSize: 14 }}>Ahorra para algo concreto y mira cómo avanza.</p>
+      ) : active.slice(0, 3).map(g => {
+        const look = goalLook(g)
+        const target = goalTarget(g)
+        const pct = Math.round(g.progress_pct)
+        const amount = target != null ? `${fmtAuto(g.current_amount)} de ${fmt0(target)} ${curSym()}` : goalSub(g, today)
+        return (
+          <Link key={g.id} to="/objetivos" style={{ display: 'flex', flexDirection: 'column', gap: pc ? 7 : 8, padding: pc ? '8px 0' : '10px 0', color: C.text }}>
+            <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 14 }}>
+              <span style={{ fontWeight: 700, ...cellText }}>{g.name}</span>
+              <span style={{ fontWeight: pc ? 700 : 800, color: pc ? C.muted : undefined, whiteSpace: 'nowrap' }}>{pc ? amount : `${pct} %`}</span>
+            </span>
+            <span style={{ display: 'block', height: pc ? 7 : 8, borderRadius: 99, background: 'var(--track)', overflow: 'hidden' }}>
+              <span style={{ display: 'block', width: `${Math.min(100, Math.max(0, pct))}%`, height: '100%', borderRadius: 99, background: look.color }} />
+            </span>
+            {!pc && <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{amount}</span>}
+          </Link>
+        )
+      })}
+    </section>
+  )
+}
+
+function MoreIcon({ t, size }: { t: Tile; size: number }) {
+  return <span style={{ width: size, height: size, borderRadius: size === 40 ? 14 : 12, background: C.soft, color: C.accentText, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><Icon name={t.icon} size={size === 40 ? 20 : 18} /></span>
+}
+
 export default function Plan() {
   const pc = useIsPC()
-  const [range, setRange] = useState<'mes' | 'ano'>('mes')
-  const d = usePlanData(pc ? (range === 'mes' ? 12 : 60) : 6)
+  const d = usePlanData()
   const payroll = usePayrollCycle(0)
-  const w = usePeriodWords()
+  const [newBudget, setNewBudget] = useState(false)
   const month = payroll.isPayrollCycle ? payroll.cycleRangeLabel : longMonth(monthKey(new Date()))
-  const trend = d.trend.data ?? []
+  // Fin del periodo actual, para lo que queda por pagar.
+  const until = payroll.cycles.length ? cycleEstimatedEnd(payroll.cycles, payroll.selectedCycleIdx) : monthEnd(payroll.periodStart)
+  const budgets = d.on('budgets') && <BudgetsCard list={d.budgets.data} loading={d.budgets.isLoading} pc={pc} onNew={() => setNewBudget(true)} />
+  const charges = d.on('recurring') && <ChargesCard list={d.upcoming.data} loading={d.upcoming.isLoading} until={until ?? null} pc={pc} />
+  const goals = d.on('goals') && <GoalsCard list={d.goals.data} loading={d.goals.isLoading} pc={pc} />
+  const sheet = newBudget && <BudgetSheet budget={null} onClose={() => setNewBudget(false)} />
 
   if (pc) {
-    const shown = range === 'mes' ? trend : yearly(trend)
-    const budgetsOn = d.on('budgets')
+    const side = charges || goals
     return (
       <>
         <PCHeader title="Plan" sub={month} search={false} add={false}
-          actions={<Segmented label="Periodo" value={range} onChange={setRange} options={[['mes', w.Unit], ['ano', 'Año']]} style={{ margin: 0 }} />} />
-        <div style={{ display: 'grid', gridTemplateColumns: budgetsOn ? '1.4fr 1fr' : '1fr', gap: 16 }}>
-          <section style={{ ...card, borderRadius: 22, padding: '20px 24px' }}>
-            {d.trend.isLoading ? <Skeleton h={180} r={16} /> : <SpendCard trend={shown} pc title={range === 'mes' ? `Gasto por ${w.unit}` : 'Gasto por año'} />}
-          </section>
-          {budgetsOn && (
-            <Link to="/presupuestos" style={{ ...card, borderRadius: 22, padding: '20px 24px', color: C.text, display: 'block' }}>
-              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: 0 }}>
-                <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800 }}>Presupuestos</h2>
-                <span style={{ fontSize: 13, color: C.muted, fontWeight: 700 }}>{d.budgets.data ? budgetsSummary(d.budgets.data) : ''}</span>
-              </div>
-              <div style={{ marginTop: 6 }}>
-                {(d.budgets.data ?? []).slice(0, 5).map(b => <PCBudgetRow key={b.budget_id} b={b} />)}
-                {d.budgets.data?.length === 0 && <p style={{ margin: '12px 0 0', color: C.muted, fontWeight: 600, fontSize: 14 }}>Crea tu primer presupuesto</p>}
-              </div>
-            </Link>
+          actions={d.on('budgets') ? <Btn icon="plus" height={44} onClick={() => setNewBudget(true)} style={{ width: 'auto', padding: '0 18px 0 14px', fontSize: 14, borderRadius: 14 }}>Nuevo presupuesto</Btn> : undefined} />
+        <div style={{ maxWidth: 1400, display: 'flex', flexDirection: 'column', gap: 16, paddingBottom: 32 }}>
+          {(budgets || side) && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'stretch' }}>
+              {budgets}
+              {side && <div style={{ flex: '1 1 340px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>{charges}{goals}</div>}
+            </div>
+          )}
+          {d.more.length > 0 && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+              {d.more.map(t => (
+                <Link key={t.id} to={t.to} style={{ ...card, borderRadius: 22, padding: '16px 18px', color: C.text, display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) 16px', gap: 12, alignItems: 'center', minHeight: 72 }}>
+                  <MoreIcon t={t} size={40} />
+                  <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                    <span style={{ fontWeight: 800, fontSize: 15 }}>{t.title}</span>
+                    <span style={{ fontSize: 13, color: C.muted, fontWeight: 600, ...cellText }}>{t.sub || ' '}</span>
+                  </span>
+                  <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={16} /></span>
+                </Link>
+              ))}
+            </div>
           )}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, marginTop: 16 }}>
-          {d.tiles.filter(t => t.id !== 'budgets').map(t => <TileCard key={t.id} t={t} pc />)}
-        </div>
+        {sheet}
       </>
     )
   }
@@ -284,48 +428,22 @@ export default function Plan() {
   return (
     <div style={{ paddingBottom: 40 }}>
       <Header title="Plan" sub={month} />
-      <section style={{ ...card, margin: '16px 16px 0', padding: '16px 18px' }}>
-        {d.trend.isLoading ? <Skeleton h={120} r={16} /> : <SpendCard trend={trend} />}
-      </section>
-      {d.tiles.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, margin: '12px 16px 0' }}>
-          {d.tiles.map(t => <TileCard key={t.id} t={t} />)}
-        </div>
+      {budgets}
+      {charges}
+      {goals}
+      {d.more.length > 0 && (
+        <section style={{ ...card, margin: '12px 16px 0', padding: '4px 18px' }}>
+          {d.more.map((t, i) => (
+            <Link key={t.id} to={t.to} style={{ display: 'grid', gridTemplateColumns: '36px minmax(0, 1fr) auto 16px', gap: 12, alignItems: 'center', minHeight: 56, color: C.text, borderTop: i > 0 ? `1px solid ${C.line}` : undefined }}>
+              <MoreIcon t={t} size={36} />
+              <span style={{ fontWeight: 700, fontSize: 15 }}>{t.title}</span>
+              <span style={{ fontSize: 13, color: C.muted, fontWeight: 700, whiteSpace: 'nowrap' }}>{t.sub}</span>
+              <span style={{ color: C.muted, display: 'flex' }}><Icon name="chev-r" size={16} /></span>
+            </Link>
+          ))}
+        </section>
       )}
-    </div>
-  )
-}
-
-/** Agrupa la tendencia mensual por años (las etiquetas son el año). */
-function yearly(trend: MonthlyTrend[]): MonthlyTrend[] {
-  const map = new Map<string, MonthlyTrend>()
-  for (const t of trend) {
-    const y = t.month.slice(0, 4)
-    const cur = map.get(y) ?? { month: `${y}-01`, income: 0, expenses: 0, savings: 0 }
-    cur.income += t.income
-    cur.expenses += t.expenses
-    cur.savings += t.savings
-    map.set(y, cur)
-  }
-  return [...map.values()].map(v => ({ ...v, month: v.month.slice(0, 4) + '-00' }))
-}
-
-function PCBudgetRow({ b }: { b: BudgetStatus }) {
-  const t = catTone(b.category_name, 'expense')
-  const col = toneColors(t)
-  const over = b.pct_used > 100
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: '34px 1fr', gap: 12, alignItems: 'center', padding: '8px 0' }}>
-      <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 17, background: over ? 'var(--c-3a1a1e)' : col.bg, color: over ? C.red : col.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><CatGlyph name={b.category_name} tone={t} size={16} /></span>
-      <span style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-        <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, gap: 8 }}>
-          <span style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.category_name}</span>
-          <span style={{ fontWeight: 700, color: over ? C.red : C.muted, whiteSpace: 'nowrap' }}>{fmt0(b.spent)} de {fmt0(b.budgeted)} {curSym()}</span>
-        </span>
-        <div style={{ height: 6, borderRadius: 99, background: 'var(--track)', overflow: 'hidden' }}>
-          <div style={{ width: `${Math.min(100, b.pct_used)}%`, height: '100%', borderRadius: 99, background: over ? C.red : col.fg }} />
-        </div>
-      </span>
+      {sheet}
     </div>
   )
 }
@@ -394,9 +512,7 @@ function BudgetRow({ b, onClick }: { b: BudgetStatus; onClick: () => void }) {
         <span style={{ background: tone.bg, color: tone.fg, borderRadius: 99, padding: '3px 10px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>{Math.round(b.pct_used)} %</span>
       </div>
       <div style={{ margin: '10px 0 0 48px' }}>
-        <div style={{ height: 7, borderRadius: 99, background: 'var(--track)', overflow: 'hidden' }}>
-          <div style={{ width: `${Math.min(100, Math.max(0, b.pct_used))}%`, height: '100%', borderRadius: 99, background: tone.fg }} />
-        </div>
+        <CarryBar b={b} color={tone.fg} height={8} />
       </div>
     </a>
   )
@@ -407,7 +523,7 @@ function BudgetSheet({ budget, onClose }: { budget: BudgetStatus | null; onClose
   const categories = useQuery({ queryKey: ['categories'], queryFn: catApi.list })
   const [cat, setCat] = useState<Category | null>(null)
   const [pick, setPick] = useState(false)
-  const [amount, setAmount] = useState(budget ? fmtAuto(budget.budgeted) : '')
+  const [amount, setAmount] = useState(budget ? fmtAuto(budget.amount ?? budget.budgeted) : '')
   const catName = cat?.name ?? budget?.category_name
   const value = parseAmount(amount)
   const valid = !!value && value > 0 && (!!budget || !!cat)
@@ -432,6 +548,12 @@ function BudgetSheet({ budget, onClose }: { budget: BudgetStatus | null; onClose
         </PickField>
         <Field label="Límite al mes" inputMode="decimal" placeholder="0,00" value={amount} onChange={e => setAmount(e.target.value)} trail={<span style={{ color: C.muted, fontWeight: 700 }}>{curSym()}</span>}
           onKeyDown={e => { if (e.key === 'Enter' && valid) save.mutate() }} autoFocus={!!budget} />
+        {budget && !!budget.carryover && (
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '4px 4px 12px', fontSize: 14, fontWeight: 700 }}>
+            <span style={{ color: C.muted }}>{budget.carryover > 0 ? 'Sobrante de ciclos anteriores' : 'Exceso de ciclos anteriores'}</span>
+            <span style={{ color: budget.carryover > 0 ? C.green : C.red, whiteSpace: 'nowrap' }}>{budget.carryover > 0 ? '+' : '−'}{fmt2(Math.abs(budget.carryover))} {curSym()}</span>
+          </div>
+        )}
         <Btn disabled={!valid || save.isPending} onClick={() => save.mutate()} style={{ marginTop: 6 }}>Guardar</Btn>
         {budget && <Btn kind="ghost" onClick={remove} style={{ marginTop: 8, color: C.red }}>Eliminar presupuesto</Btn>}
       </Sheet>
@@ -520,6 +642,40 @@ export function Recurrentes() {
       </div>
     </section>
   )
+  // Cambios de precio y cargos que no han llegado.
+  const changed = active.filter(g => g.change)
+  const ack = async (g: RecurringGroup) => {
+    try { await recurringApi.ackChange(g.id); invalidate() } catch (e) { toast(errText(e), { error: true }) }
+  }
+  const pause = async (g: RecurringGroup) => { await ack(g); toggle(g, false) }
+  const changeCard = (g: RecurringGroup) => {
+    const c = g.change!
+    const eur = (v: number) => `${fmt2(v)} ${curSym()}`
+    const title = c.kind === 'missed' ? `${g.display_name} no se ha cobrado`
+      : `${g.display_name} ha ${c.kind === 'up' ? 'subido' : 'bajado'} ${eur(Math.abs(c.amount - (c.previous ?? 0)))}`
+    const sub = c.kind === 'missed' ? `Tocaba el ${dayMonth(c.date)}` : `Antes ${eur(c.previous ?? 0)}, ahora ${eur(c.amount)}`
+    const btn: CSSProperties = { height: 34, padding: '0 14px', border: 0, borderRadius: 10, font: "800 13px 'Manrope', sans-serif", cursor: 'pointer', flex: 'none' }
+    return (
+      <section key={g.id} style={{ ...card, margin: pc ? '0 0 10px' : '0 16px 10px', padding: '14px 16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <MerchantTile name={g.display_name} merchant={g.merchant} category={g.category?.name} type={g.category?.type ?? 'expense'} />
+          <span role="button" tabIndex={0} onClick={() => setOpen(g)} onKeyDown={e => e.key === 'Enter' && setOpen(g)} style={{ flex: 1, minWidth: 0, cursor: 'pointer' }}>
+            <span style={{ display: 'block', fontWeight: 700, color: c.kind === 'up' ? C.red : c.kind === 'down' ? C.green : C.text }}>{title}</span>
+            <span style={{ fontSize: 12, color: C.muted, fontWeight: 600 }}>{sub}</span>
+          </span>
+          {c.kind === 'missed' ? (
+            <>
+              <button type="button" aria-label={`${g.display_name} sigue activo`} title="Sigue activo" onClick={() => ack(g)} style={{ ...btn, width: 34, padding: 0, background: C.field, color: C.muted, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="close" size={16} /></button>
+              <button type="button" onClick={() => pause(g)} style={{ ...btn, background: C.accent, color: C.white }}>Pausar</button>
+            </>
+          ) : (
+            <button type="button" onClick={() => ack(g)} style={{ ...btn, background: C.field, color: C.text }}>Entendido</button>
+          )}
+        </div>
+      </section>
+    )
+  }
+
   const dismissedBlock = dismissed.length > 0 && (
     <>
       <button type="button" aria-expanded={showDismissed} onClick={() => setShowDismissed(s => !s)} style={{ display: 'flex', alignItems: 'center', gap: 6, margin: pc ? '18px 4px 8px' : '18px 20px 8px', padding: 0, border: 0, background: 'transparent', color: C.muted, font: "800 13px 'Manrope', sans-serif", cursor: 'pointer' }}>
@@ -578,6 +734,7 @@ export function Recurrentes() {
               <StatCard label="Al año" value={money(monthly * 12, { euro: true })} />
               <StatCard label="Activos" value={active.length} />
             </div>
+            {changed.length > 0 && <><Label style={pcLabel}>Cambios</Label>{changed.map(changeCard)}</>}
             {active.length > 0 && <><Label style={pcLabel}>Próximos</Label>{activeTable}</>}
           </div>
           <div style={{ display: 'grid', gap: 0, position: 'sticky', top: 16 }}>
@@ -592,6 +749,7 @@ export function Recurrentes() {
             <p style={{ margin: 0, fontSize: 13, color: C.muted, fontWeight: 600 }}>Al mes en fijos</p>
             <p style={{ margin: 0, fontSize: 30, fontWeight: 800 }}>{money(monthly, { euro: true })}</p>
           </section>
+          {changed.length > 0 && <><Label>Cambios</Label>{changed.map(changeCard)}</>}
           {active.length > 0 && <><Label>Próximos</Label>{activeList}</>}
           {suggested.length > 0 && <><Label>Detectado</Label>{suggested.slice(0, 3).map(suggestCard)}</>}
           {dismissedBlock}

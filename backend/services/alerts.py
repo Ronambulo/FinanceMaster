@@ -151,8 +151,8 @@ def payroll_check(db: Session, user: models.User, today: Optional[date] = None) 
     if not _notify_on(user, "payroll") or not notify.has_subscription(db, user.id):
         return False
     prev = cyc.previous_cycle(db, user, today)
-    url = f"/cierre?start={prev.start.isoformat()}&end={prev.end.isoformat()}" if prev else "/"
-    notify.send(db, user.id, f"Nómina recibida · {eur(amount)}", "Toca para ver cómo cerró el mes",
+    url = f"/resumen?start={prev.start.isoformat()}&end={prev.end.isoformat()}" if prev else "/"
+    notify.send(db, user.id, f"Nómina recibida · {eur(amount)}", "Tu resumen del mes está listo",
                 url=url, tag="payroll")
     return True
 
@@ -181,7 +181,9 @@ def _each_user(fn, label: str) -> None:
 
 
 def run_recurring_due() -> None:
+    from .subscriptions import push_changes
     _each_user(recurring_due, "recurring_due")
+    _each_user(push_changes, "subscription_changes")
 
 
 def run_hourly() -> None:

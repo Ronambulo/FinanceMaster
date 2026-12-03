@@ -22,7 +22,6 @@ import { useFeaturesStore } from '@/store/features'
 import { goalsReserved } from '@/lib/plan'
 import { ManualPositionSheet, PositionSheet, refreshLivePrices } from './Posiciones'
 import { TickerTile, ticker } from '@/ui/TickerTile'
-import { FileDrop } from './Importar'
 export { TickerTile }
 
 const card = { background: C.card, boxShadow: 'var(--sh-card)' }
@@ -265,10 +264,9 @@ export default function Cuentas() {
     </div>
   ))
 
-  if (pc) return <FileDrop><CuentasPC d={d} /></FileDrop>
+  if (pc) return <CuentasPC d={d} />
 
   return (
-    <FileDrop>
     <div style={{ paddingBottom: 120 }}>
       <Header title="Cuentas" actions={<>
         {trStatus.data?.connected && (
@@ -295,7 +293,6 @@ export default function Cuentas() {
           )}
       <AddAccountSheet />
     </div>
-    </FileDrop>
   )
 }
 
