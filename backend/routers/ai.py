@@ -736,12 +736,12 @@ def execute_tool(tool_name: str, tool_input: dict, db: Session, user_id: int) ->
             if not b.is_recurring and b.month and b.month != month_str:
                 continue
             spent = 0.0
-            if b.category_id:
+            if b.category_ids:
                 spent = (
                     db.query(func.sum(func.abs(models.Transaction.amount)))
                     .filter(
                         models.Transaction.user_id == user_id,
-                        models.Transaction.category_id == b.category_id,
+                        models.Transaction.category_id.in_(b.category_ids),
                         models.Transaction.account_category == "CASH",
                         models.Transaction.is_internal_transfer == False,
                         models.Transaction.date >= start,
@@ -750,7 +750,7 @@ def execute_tool(tool_name: str, tool_input: dict, db: Session, user_id: int) ->
                     .scalar() or 0.0
                 )
             result.append({
-                "category_name": b.category.name if b.category else "General",
+                "category_name": (b.name or "Grupo") if b.is_group else (b.category.name if b.category else "General"),
                 "budget_amount": b.amount,
                 "spent_this_month": round(spent, 2),
                 "remaining": round(b.amount - spent, 2),

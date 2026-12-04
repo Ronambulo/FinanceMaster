@@ -223,14 +223,17 @@ function CarryBar({ b, color, height }: { b: BudgetStatus; color: string; height
   )
 }
 
+/** Para el icono: un grupo usa el de su primera categoría. */
+const glyphOf = (b: BudgetStatus) => b.category_names?.[0] ?? b.category_name
+
 function BudgetMini({ b, pc }: { b: BudgetStatus; pc?: boolean }) {
-  const t = catTone(b.category_name, 'expense')
+  const t = catTone(glyphOf(b), 'expense')
   const col = toneColors(t)
   const over = b.pct_used > 100
   const size = pc ? 36 : 34
   return (
     <Link to="/presupuestos" style={{ display: 'grid', gridTemplateColumns: `${size}px minmax(0, 1fr)`, gap: 12, alignItems: 'center', padding: pc ? '12px 0' : '11px 0', color: C.text }}>
-      <span aria-hidden="true" style={{ width: size, height: size, borderRadius: size / 2, background: over ? 'var(--c-3a1a1e)' : col.bg, color: over ? C.red : col.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><CatGlyph name={b.category_name} tone={t} size={16} /></span>
+      <span aria-hidden="true" style={{ width: size, height: size, borderRadius: size / 2, background: over ? 'var(--c-3a1a1e)' : col.bg, color: over ? C.red : col.fg, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><CatGlyph name={glyphOf(b)} tone={t} size={16} /></span>
       <span style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, gap: 8 }}>
           <span style={{ fontWeight: 600, ...cellText }}>{b.category_name}</span>
@@ -266,7 +269,7 @@ function BudgetsCard({ list, loading, pc, onNew }: { list: BudgetStatus[] | unde
       <CardHead title="Presupuestos" to="/presupuestos" pc={pc} />
       {loading ? <Skeleton h={pc ? 200 : 160} r={16} style={{ margin: '8px 0 12px' }} /> : sorted.length === 0 ? (
         <>
-          <p style={{ margin: '4px 0 12px', color: C.muted, fontWeight: 500, fontSize: 14 }}>Pon un límite a lo que gastas en una categoría.</p>
+          <p style={{ margin: '4px 0 12px', color: C.muted, fontWeight: 500, fontSize: 14 }}>Pon un límite a lo que gastas en una categoría o en varias.</p>
           {newBtn}
         </>
       ) : (
@@ -471,7 +474,7 @@ export function Presupuestos() {
       {status.isLoading ? (
         <div style={{ margin: '16px 16px 0' }}><Skeleton h={100} /></div>
       ) : list.length === 0 ? (
-        <Empty icon="pie" title="Sin presupuestos" text="Pon un límite a lo que gastas en una categoría." action={<Btn icon="plus" onClick={() => setEdit('new')}>Nuevo presupuesto</Btn>} />
+        <Empty icon="pie" title="Sin presupuestos" text="Pon un límite a lo que gastas en una categoría o en varias." action={<Btn icon="plus" onClick={() => setEdit('new')}>Nuevo presupuesto</Btn>} />
       ) : (
         <>
           <section style={{ ...card, margin: '16px 16px 0', padding: '20px 20px' }}>
@@ -504,7 +507,7 @@ function BudgetRow({ b, onClick }: { b: BudgetStatus; onClick: () => void }) {
   return (
     <a role="button" tabIndex={0} onClick={onClick} onKeyDown={e => e.key === 'Enter' && onClick()} style={{ display: 'block', padding: '12px 0', color: C.text, cursor: 'pointer' }}>
       <div style={{ display: 'grid', gridTemplateColumns: '36px 1fr auto', gap: 12, alignItems: 'center' }}>
-        <CatTile name={b.category_name} type="expense" size={36} radius={18} icon={17} />
+        <CatTile name={glyphOf(b)} type="expense" size={36} radius={18} icon={17} />
         <span style={{ minWidth: 0 }}>
           <span style={{ display: 'block', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.category_name}</span>
           <span style={{ fontSize: 12, color: C.muted, fontWeight: 400 }}>{fmt2(b.spent)} de {fmtAuto(b.budgeted)} {curSym()}</span>
@@ -521,16 +524,23 @@ function BudgetRow({ b, onClick }: { b: BudgetStatus; onClick: () => void }) {
 function BudgetSheet({ budget, onClose }: { budget: BudgetStatus | null; onClose: () => void }) {
   const invalidate = useInvalidate()
   const categories = useQuery({ queryKey: ['categories'], queryFn: catApi.list })
-  const [cat, setCat] = useState<Category | null>(null)
+  const [ids, setIds] = useState<number[]>(budget?.category_ids?.length ? budget.category_ids : budget?.category_id ? [budget.category_id] : [])
+  const [name, setName] = useState(budget?.name ?? '')
   const [pick, setPick] = useState(false)
   const [amount, setAmount] = useState(budget ? fmtAuto(budget.amount ?? budget.budgeted) : '')
-  const catName = cat?.name ?? budget?.category_name
+  const byId = new Map((categories.data ?? []).map(c => [c.id, c.name]))
+  // Mientras cargan las categorías, los nombres que ya trae el presupuesto.
+  const names = ids.map((id, i) => byId.get(id) ?? budget?.category_names?.[i] ?? budget?.category_name ?? '')
+  const group = ids.length > 1
   const value = parseAmount(amount)
-  const valid = !!value && value > 0 && (!!budget || !!cat)
+  const valid = !!value && value > 0 && ids.length > 0
   const save = useMutation({
-    mutationFn: () => (budget
-      ? budgetApi.update(budget.budget_id, { amount: value!, ...(cat ? { category_id: cat.id } : {}) })
-      : budgetApi.create({ category_id: cat!.id, amount: value!, is_recurring: true, month: null })),
+    mutationFn: () => {
+      const cats = { category_ids: ids, name: group ? name.trim() : '' }
+      return budget
+        ? budgetApi.update(budget.budget_id, { amount: value!, ...cats })
+        : budgetApi.create({ ...cats, amount: value!, is_recurring: true, month: null })
+    },
     onSuccess: () => { invalidate(); toast(budget ? 'Presupuesto guardado' : 'Presupuesto creado'); onClose() },
     onError: e => toast(errText(e), { error: true }),
   })
@@ -543,9 +553,10 @@ function BudgetSheet({ budget, onClose }: { budget: BudgetStatus | null; onClose
   return (
     <>
       <Sheet open onClose={onClose} title={budget ? budget.category_name : 'Nuevo presupuesto'}>
-        <PickField label="Categoría" onClick={() => setPick(true)} lead={catName ? <CatTile name={catName} type="expense" size={32} radius={16} icon={16} /> : undefined}>
-          {catName ?? 'Elegir categoría'}
+        <PickField label={group ? 'Categorías' : 'Categoría'} onClick={() => setPick(true)} lead={names[0] ? <CatTile name={names[0]} type="expense" size={32} radius={16} icon={16} /> : undefined}>
+          {names.length ? names.join(', ') : 'Elegir categorías'}
         </PickField>
+        {group && <Field label="Nombre" placeholder={names.join(', ')} value={name} maxLength={40} onChange={e => setName(e.target.value)} />}
         <Field label="Límite al mes" inputMode="decimal" placeholder="0,00" value={amount} onChange={e => setAmount(e.target.value)} trail={<span style={{ color: C.muted, fontWeight: 500 }}>{curSym()}</span>}
           onKeyDown={e => { if (e.key === 'Enter' && valid) save.mutate() }} autoFocus={!!budget} />
         {budget && !!budget.carryover && (
@@ -557,7 +568,7 @@ function BudgetSheet({ budget, onClose }: { budget: BudgetStatus | null; onClose
         <Btn disabled={!valid || save.isPending} onClick={() => save.mutate()} style={{ marginTop: 6 }}>Guardar</Btn>
         {budget && <Btn kind="ghost" onClick={remove} style={{ marginTop: 8, color: C.red }}>Eliminar presupuesto</Btn>}
       </Sheet>
-      <CatPickSheet open={pick} categories={categoriesFor(categories.data ?? [], 'expense')} current={cat?.id ?? budget?.category_id} onPick={setCat} onClose={() => setPick(false)} />
+      <CatPickSheet open={pick} title="Categorías" categories={categoriesFor(categories.data ?? [], 'expense')} multi={{ selected: ids, onChange: setIds }} onClose={() => setPick(false)} />
     </>
   )
 }

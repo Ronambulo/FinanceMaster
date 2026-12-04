@@ -427,8 +427,8 @@ export interface ManualPosition { id: number; ticker: string; name: string; shar
 export interface PortfolioPerformance { total_invested: number; total_realized_pnl: number; total_fees: number; total_dividends: number; total_market_value: number; total_unrealized_pnl: number; positions: PortfolioPosition[]; dividends_by_asset: { symbol: string; name: string; total: number; count: number }[] }
 export interface PricePoint { date: string; close: number }
 export interface PriceHistory { symbol: string; points: PricePoint[] }
-export interface Budget { id: number; category_id: number | null; category: Category | null; amount: number; month: string | null; is_recurring: boolean }
-export interface BudgetStatus { budget_id: number; category_id: number | null; category_name: string; category_color: string; category_icon: string; amount?: number; limit?: number; carryover?: number; budgeted: number; spent: number; remaining: number; pct_used: number }
+export interface Budget { id: number; category_id: number | null; category_ids?: number[]; name?: string | null; category: Category | null; amount: number; month: string | null; is_recurring: boolean }
+export interface BudgetStatus { budget_id: number; category_id: number | null; category_name: string; category_ids?: number[]; category_names?: string[]; name?: string | null; category_color: string; category_icon: string; amount?: number; limit?: number; carryover?: number; budgeted: number; spent: number; remaining: number; pct_used: number }
 export interface MonthlyDetailRow { id: number; date: string; name: string | null; category_id: number | null; category_name: string; category_color: string; category_icon: string; amount: number; exclude_from_stats: boolean; recurring_group_id: number | null }
 export interface MonthlyInvestmentSummary { invested: number; count: number }
 export interface AccountBalance { source: string; label: string; balance: number; count: number; last_date: string | null; tx_count?: number }

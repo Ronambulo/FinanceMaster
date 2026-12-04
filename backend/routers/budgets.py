@@ -50,6 +50,31 @@ def _spending(db: Session, user_id: int, start: date, end: date) -> dict:
     return {r.category_id: round(r.total, 2) for r in rows}
 
 
+def _ids(b: models.Budget) -> list:
+    """Categorías de un presupuesto; sin ninguna, el de los movimientos sin categoría."""
+    return b.category_ids or [None]
+
+
+def _spent(spending: dict, b: models.Budget) -> float:
+    return round(sum(spending.get(c, 0.0) for c in _ids(b)), 2)
+
+
+def _apply(budget: models.Budget, data: dict) -> None:
+    """Aplica categoría(s) y nombre. Con una sola categoría deja de ser grupo."""
+    ids = data.pop("category_ids", None)
+    name = data.pop("name", None)
+    if ids is None and data.get("category_id") is not None:
+        ids = [data["category_id"]]
+    for k, v in data.items():
+        setattr(budget, k, v)
+    if ids is not None:
+        budget.category_ids = ids
+    if name is not None:
+        budget.name = name.strip() or None
+    if not budget.is_group:
+        budget.name = None
+
+
 def _carryover(db: Session, user: models.User, budgets: list, start: date) -> dict:
     """Lo que sobró (+) o se pasó (-) cada presupuesto recurrente en los ciclos
     cerrados anteriores a `start`, sumado. Cuenta desde el primer ciclo que empieza
@@ -66,7 +91,7 @@ def _carryover(db: Session, user: models.User, budgets: list, start: date) -> di
         spent = _spending(db, user.id, c.start, c.end)
         days = (c.end - c.start).days + 1
         for b in alive:
-            left = b.amount * days / 30 - spent.get(b.category_id, 0.0)
+            left = b.amount * days / 30 - _spent(spent, b)
             out[b.id] = out.get(b.id, 0.0) + left
     return {k: round(v, 2) for k, v in out.items()}
 
@@ -93,7 +118,8 @@ def create_budget(
     current_user: models.User = Depends(auth.get_current_user),
     db: Session = Depends(get_db),
 ):
-    budget = models.Budget(user_id=current_user.id, **data.model_dump())
+    budget = models.Budget(user_id=current_user.id)
+    _apply(budget, data.model_dump())
     db.add(budget)
     db.commit()
     db.refresh(budget)
@@ -115,8 +141,7 @@ def update_budget(
     ).first()
     if not budget:
         raise HTTPException(404, "Budget not found")
-    for k, v in data.model_dump(exclude_none=True).items():
-        setattr(budget, k, v)
+    _apply(budget, data.model_dump(exclude_none=True))
     db.commit()
     return db.query(models.Budget).options(joinedload(models.Budget.category)).filter(models.Budget.id == budget_id).first()
 
@@ -173,10 +198,15 @@ def budget_status(
     spending = _spending(db, current_user.id, start, end)
     carry = _carryover(db, current_user, [b for b in budgets if b.is_recurring], start)
 
+    cat_ids = {c for b in budgets for c in b.category_ids}
+    cats = {c.id: c for c in db.query(models.Category).filter(models.Category.id.in_(cat_ids)).all()} if cat_ids else {}
+
     result = []
     for b in budgets:
         cat = b.category
-        spent = spending.get(b.category_id, 0.0)
+        names = [cats[c].name for c in b.category_ids if c in cats]
+        label = (b.name or ", ".join(names)) if b.is_group else (cat.name if cat else "Sin categoría")
+        spent = _spent(spending, b)
         # Prorate monthly budget amount to the actual cycle length
         prorated = round(b.amount * cycle_days / 30, 2)
         carried = carry.get(b.id, 0.0)
@@ -190,7 +220,10 @@ def budget_status(
         result.append(schemas.BudgetStatus(
             budget_id=b.id,
             category_id=b.category_id,
-            category_name=cat.name if cat else "Sin categoría",
+            category_name=label,
+            category_ids=b.category_ids,
+            category_names=names,
+            name=b.name,
             category_color=cat.color if cat else "#94a3b8",
             category_icon=cat.icon if cat else "💰",
             amount=b.amount,

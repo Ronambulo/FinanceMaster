@@ -406,7 +406,8 @@ def _snapshot_table(db: Session, user_id: int, section: str, banks: Optional[Lis
         t = Table("Presupuestos", [("category", "Categoría"), ("amount", "Importe"),
                                    ("month", "Mes"), ("recurring", "Recurrente")], money=("amount",))
         for b in db.query(models.Budget).options(joinedload(models.Budget.category)).filter_by(user_id=user_id):
-            t.rows.append({"category": b.category.name if b.category else "Total", "amount": b.amount,
+            label = (b.name or "Grupo") if b.is_group else (b.category.name if b.category else "Total")
+            t.rows.append({"category": label, "amount": b.amount,
                            "month": b.month or "", "recurring": "Sí" if b.is_recurring else "No"})
         return t
 
