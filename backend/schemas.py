@@ -571,12 +571,16 @@ class UpcomingRecurring(BaseModel):
 # ── Budgets ───────────────────────────────────────────────────────────────────
 class BudgetCreate(BaseModel):
     category_id: Optional[int] = None
+    category_ids: Optional[List[int]] = None  # varias: presupuesto de grupo
+    name: Optional[str] = None                # nombre del grupo
     amount: float
     month: Optional[str] = None   # "2024-01"; None when is_recurring=True
     is_recurring: bool = True
 
 class BudgetUpdate(BaseModel):
     category_id: Optional[int] = None
+    category_ids: Optional[List[int]] = None
+    name: Optional[str] = None
     amount: Optional[float] = None
     month: Optional[str] = None
     is_recurring: Optional[bool] = None
@@ -584,6 +588,8 @@ class BudgetUpdate(BaseModel):
 class BudgetOut(BaseModel):
     id: int
     category_id: Optional[int]
+    category_ids: List[int] = []
+    name: Optional[str] = None
     category: Optional[CategoryOut]
     amount: float
     month: Optional[str]
@@ -596,6 +602,9 @@ class BudgetStatus(BaseModel):
     category_name: str
     category_color: str
     category_icon: str
+    category_ids: List[int] = []    # varias si es un grupo
+    category_names: List[str] = []
+    name: Optional[str] = None      # nombre propio del grupo
     amount: float = 0.0     # límite mensual tal cual se guardó
     limit: float = 0.0      # límite prorrateado a este ciclo, sin arrastre
     carryover: float = 0.0  # sobrante (+) o exceso (-) de ciclos anteriores

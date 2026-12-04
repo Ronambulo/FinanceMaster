@@ -60,6 +60,8 @@ async def lifespan(app: FastAPI):
             "ALTER TABLE goals ADD COLUMN auto_mode VARCHAR",
             "ALTER TABLE goals ADD COLUMN auto_value REAL",
             "ALTER TABLE transactions ADD COLUMN category_source VARCHAR",
+            "ALTER TABLE budgets ADD COLUMN name VARCHAR",
+            "ALTER TABLE budgets ADD COLUMN category_ids TEXT",
         ]:
             try:
                 conn.execute(text(stmt))

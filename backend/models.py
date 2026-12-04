@@ -6,6 +6,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 import enum
+import json
 from .database import Base
 
 
@@ -253,9 +254,37 @@ class Budget(Base):
     month = Column(String, nullable=True)
     is_recurring = Column(Boolean, default=True)
     created_at = Column(DateTime, default=_dt.utcnow)
+    # Presupuesto de un grupo de categorías: su nombre y los ids (JSON). En un
+    # presupuesto de una sola categoría quedan vacíos y manda `category_id`.
+    name = Column(String, nullable=True)
+    _category_ids = Column("category_ids", Text, nullable=True)
 
     user = relationship("User", back_populates="budgets")
     category = relationship("Category")
+
+    @property
+    def category_ids(self) -> list:
+        """Categorías que cubre: las del grupo o solo `category_id`."""
+        if self._category_ids:
+            try:
+                ids = [int(i) for i in json.loads(self._category_ids)]
+                if ids:
+                    return ids
+            except (ValueError, TypeError):
+                pass
+        return [self.category_id] if self.category_id is not None else []
+
+    @category_ids.setter
+    def category_ids(self, ids) -> None:
+        ids = list(dict.fromkeys(int(i) for i in (ids or [])))
+        self._category_ids = json.dumps(ids) if len(ids) > 1 else None
+        if ids:
+            # El primero también va en category_id, así una versión anterior de la app lo sigue leyendo.
+            self.category_id = ids[0]
+
+    @property
+    def is_group(self) -> bool:
+        return len(self.category_ids) > 1
 
 
 class SavingsAllocation(Base):

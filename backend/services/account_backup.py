@@ -74,6 +74,11 @@ FKS: Dict[str, Dict[str, str]] = {
     "transaction_shares": {"transaction_id": "transactions"},
 }
 
+# Columnas con una lista de ids de otra tabla
+LIST_FKS: Dict[str, Dict[str, str]] = {
+    "budgets": {"category_ids": "categories"},
+}
+
 # Columnas que apuntan a la propia tabla (se reescriben tras insertarla)
 SELF_REFS: Dict[str, Dict[str, str]] = {
     "transactions": {"split_parent_id": "transactions"},
@@ -193,6 +198,18 @@ def _coerce(col, v: Any) -> Any:
     return v
 
 
+def _remap_list(v: Any, ids: Dict[int, Optional[int]]) -> List[int]:
+    """Lista de ids (o su JSON) con los ids nuevos; descarta los que no venían."""
+    if isinstance(v, str):
+        try:
+            v = json.loads(v)
+        except json.JSONDecodeError:
+            return []
+    if not isinstance(v, list):
+        return []
+    return [n for n in (ids.get(i) for i in v) if n is not None]
+
+
 def _wipe(db: Session, uid: int) -> None:
     """Borra todo lo que la copia va a reemplazar, en orden inverso de dependencias."""
     debt_ids = select(models.Debt.id).where(models.Debt.user_id == uid)
@@ -252,6 +269,10 @@ def restore(db: Session, uid: int, doc: Dict[str, Any]) -> Dict[str, int]:
                         continue
                     if name in fks and v is not None:
                         v = id_map[fks[name]].get(v)
+                    if name in LIST_FKS.get(key, {}):
+                        v = _remap_list(v, id_map[LIST_FKS[key][name]])
+                        if not v:
+                            continue
                     vals[name] = _coerce(cols[name], v)
                 if key == "categories":
                     vals["is_system"] = False
