@@ -28,8 +28,9 @@ COPY backend/requirements.txt .
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install -r requirements.txt
 
-# Install Playwright Chromium browser (needed for Trade Republic initial login)
-RUN playwright install chromium
+# Install Playwright Chromium browser (needed for Trade Republic initial login).
+# Retried: the CDN download sometimes drops under the arm64 emulator.
+RUN for i in 1 2 3; do playwright install chromium && exit 0; sleep 20; done; exit 1
 
 # Copy backend
 COPY backend/ ./backend/
